@@ -194,6 +194,8 @@ Ollama 서버에 연결할 수 없거나 `bge-m3` 모델이 없거나 차원이 
 }
 ```
 
+응답 필드는 그대로다. 질문이 한쪽 관점만 묻고(일반 관점어 기준) 그 관점 항목이 0개, 반대 관점 항목이 1개 이상이면 `summary`는 `질문한 관점의 근거는 확인할 수 없습니다.`로 시작하고 기존 요약을 `참고로` 뒤에 붙이며, `insufficient_evidence_note`는 `질문한 관점의 근거는 확인할 수 없습니다. 아래 호재(또는 악재) 항목은 참고용입니다.`다. `analysis_status`, 항목, 인용은 바뀌지 않는다.
+
 빈 polarity의 `reason`은 관련 근거가 검색·검증되지 않은 `no_evidence` 또는 관련 후보가 OCR·표 구조 품질 검증을 통과하지 못한 `extraction_limited`다. 후자는 깨진 원문이나 내부 제외 사유를 노출하지 않고 확인 가능한 `page_number`와 원문 PDF 링크용 정보만 제공한다.
 
 `quote`는 DB 원문 연속 문자열이며 변경하지 않는다. `display_quote`는 한글 단어 중간 줄바꿈과 의미 없는 단독 OCR 줄만 제거한 화면 표시용 값이다. 검증된 `table_facts`가 있으면 `citation_type: table`, 표로 판단되지만 구조가 불완전하면 `table_fallback`, 일반 완결 문장이면 `text`다. 같은 DB 페이지에서 지표·행·단위·기간 헤더·수치 위치를 모두 대조하고 해당 수치가 citation quote에도 존재할 때만 `table_facts`를 반환한다. 표 제목은 OCR 결과에서 정확히 확인될 때만 포함하며 추정해 보정하지 않는다. 구조가 모호하면 `table_facts`는 `null`이고 `display_note`로 원문 PDF 페이지 확인을 안내한다.

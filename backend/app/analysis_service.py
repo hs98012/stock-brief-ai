@@ -23,6 +23,14 @@ from .schemas import (AnalysisCitation, AnalysisExecution, AnalysisItem, Analysi
 
 DISCLAIMER = "이 내용은 투자 권유나 매수·매도·보유 추천이 아니며, 원문 근거를 쉽게 읽기 위한 참고 자료입니다."
 INSUFFICIENT_NOTE = "근거가 부족해 추가 항목을 제시하지 않았습니다."
+# Shown first when the question asks for one perspective and only the opposite one has items.
+PERSPECTIVE_GAP_PHRASE = "질문한 관점의 근거는 확인할 수 없습니다."
+# Generic perspective words only (no document- or case-specific terms). A question with
+# words from both sides, or from neither, has no requested perspective (behaviour unchanged).
+POSITIVE_QUESTION_TERMS = ("긍정", "호재")
+NEGATIVE_QUESTION_TERMS = ("부정", "악재", "위험", "부담", "리스크")
+PERSPECTIVE_LABELS = {"positive": "호재", "negative": "악재"}
+CANNOT_CONFIRM = "확인할 수 없습니다"
 SUMMARY_PROHIBITED_TERMS = (
     "매력적", "매수", "매도", "투자기회", "목표주가", "주가상승", "주가하락",
     "주가가오를", "주가가내릴", "주가충격", "저평가", "단기매력", "수익보장", "수익을보장", "확실한수익",
@@ -492,6 +500,30 @@ def _summary_text(positives: list[AnalysisItem], negatives: list[AnalysisItem], 
     return candidate_summary if _summary_is_safe(candidate_summary, require_korean) else "확인할 수 없습니다"
 
 
+def _requested_perspective(question: str) -> str | None:
+    asks_positive = any(term in question for term in POSITIVE_QUESTION_TERMS)
+    asks_negative = any(term in question for term in NEGATIVE_QUESTION_TERMS)
+    if asks_positive == asks_negative:
+        return None
+    return "positive" if asks_positive else "negative"
+
+
+def _perspective_gap(question: str, positives: list[AnalysisItem], negatives: list[AnalysisItem]) -> str | None:
+    """The opposite perspective's label when only it has items for a one-sided question."""
+    requested = _requested_perspective(question)
+    if requested is None:
+        return None
+    requested_items, opposite_items = (positives, negatives) if requested == "positive" else (negatives, positives)
+    if requested_items or not opposite_items:
+        return None
+    return PERSPECTIVE_LABELS["negative" if requested == "positive" else "positive"]
+
+
+def _gap_disclosure(summary: str, opposite_label: str) -> tuple[str, str]:
+    """(summary, notice) that state the missing perspective first and mark the rest as reference."""
+    gap_summary = PERSPECTIVE_GAP_PHRASE if summary == CANNOT_CONFIRM else f"{PERSPECTIVE_GAP_PHRASE} 참고로 {summary}"
+    return gap_summary, f"{PERSPECTIVE_GAP_PHRASE} 아래 {opposite_label} 항목은 참고용입니다."
+
 def _generated_result(generated: GeneratedAnalysis, positives: list[AnalysisItem], negatives: list[AnalysisItem],
     citations: list[AnalysisCitation], request: AnalysisRequest, generation_provider: GenerationProvider,
     now: datetime, retrieval_diagnostics: dict) -> AnalysisResult:
@@ -500,6 +532,9 @@ def _generated_result(generated: GeneratedAnalysis, positives: list[AnalysisItem
         insufficient = INSUFFICIENT_NOTE
     status = "completed" if positives or negatives else "insufficient_evidence"
     summary = _summary_text(positives, negatives, citations, _has_hangul(request.question), retrieval_diagnostics)
+    opposite_label = _perspective_gap(request.question, positives, negatives)
+    if opposite_label:
+        summary, insufficient = _gap_disclosure(summary, opposite_label)
     return AnalysisResult(analysis_status=status, generation_model=generation_provider.model, generated_at=now,
         summary=summary, positives=positives, negatives=negatives, citations=citations,
         positive_empty_state=_empty_state("positive", positives, retrieval_diagnostics),
