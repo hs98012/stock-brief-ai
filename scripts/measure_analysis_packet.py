@@ -35,7 +35,7 @@ TEST_CASES_PATH = ROOT / "evals" / "test-v2-cases.json"
 TEST_GOLD_PATH = ROOT / "evals" / "test-v2-gold.json"
 DEFAULT_TOP_K = 10  # AnalysisRequest.top_k default
 LABELS = {"dev": "dev 기준 (기대 페이지 단위)",
-    "test-v2": "test-v2 최종 확인 (gold 단위, test-v2 두 번째 사용: 첫 사용은 10단계 검색 측정)"}
+    "test-v2": "test-v2 확인 (gold 단위, test-v2 세 번째 사용: 10단계 검색 측정, 13단계 packet 확인에 이어)"}
 
 
 def _sha256(path: Path) -> str:
