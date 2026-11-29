@@ -4,12 +4,14 @@ from uuid import uuid4
 from app.generation_metrics import (
     citation_problems,
     classify_outcome,
+    perspective_disclosure,
     perspective_outcome,
     reevaluate_row,
     refusal_outcome,
     response_citation_report,
     summarize_generation,
 )
+from app.analysis_service import PERSPECTIVE_GAP_PHRASE
 
 DOC_ID = uuid4()
 PAGE_TEXT = "1Q 실적 요약. HBM 공급 확대로 메모리 이익이 개선됐다. 파운드리 적자는 지속됐다."
@@ -235,3 +237,48 @@ def test_reevaluate_row_keeps_request_error_result() -> None:
     row = {"fixture": "f", "case_id": "c", "expected_polarity": "positive", "response": None, "trace": None,
         "result": {"failures": ["request_error"], "error": "HTTP 503"}}
     assert reevaluate_row(row, {"id": "c"}) == row
+
+
+def _mismatch(polarity: str = "positive") -> dict:
+    opposite = "negatives" if polarity == "positive" else "positives"
+    return perspective_outcome(polarity, {"positives": [], "negatives": [], opposite: _items(1)})
+
+
+def test_perspective_disclosure_counts_mismatch_without_gap_phrase_as_undisclosed() -> None:
+    disclosure = perspective_disclosure(_mismatch(), {"summary": "보고서는 A를 주의할 요인으로 제시합니다.",
+        "insufficient_evidence_note": "근거가 부족해 추가 항목을 제시하지 않았습니다."})
+
+    assert disclosure == {"mismatch": True, "disclosed": False, "undisclosed": True}
+
+
+def test_perspective_disclosure_accepts_gap_phrase_in_summary_or_note() -> None:
+    in_summary = perspective_disclosure(_mismatch("negative"),
+        {"summary": f"{PERSPECTIVE_GAP_PHRASE} 참고로 보고서는 A를 긍정 요인으로 언급합니다.", "insufficient_evidence_note": None})
+    in_note = perspective_disclosure(_mismatch(), {"summary": "보고서는 A를 주의할 요인으로 제시합니다.",
+        "insufficient_evidence_note": f"{PERSPECTIVE_GAP_PHRASE} 아래 악재 항목은 참고용입니다."})
+
+    assert in_summary["undisclosed"] is False and in_summary["disclosed"] is True
+    assert in_note["undisclosed"] is False and in_note["disclosed"] is True
+
+
+def test_perspective_disclosure_is_never_undisclosed_without_mismatch() -> None:
+    mixed = perspective_outcome("positive", {"positives": _items(1), "negatives": _items(1)})
+
+    assert perspective_disclosure(mixed, {"summary": "보고서는 A를 언급합니다."})["undisclosed"] is False
+    assert perspective_disclosure(None, {"summary": "x"}) is None
+
+
+def test_summarize_generation_reports_undisclosed_mismatch_separately() -> None:
+    def row(perspective, disclosure):
+        return {"outcome": "passed", "expected_polarity": "positive",
+            "refusal": {"refused": False, "correct": True, "cannot_confirm_phrase": False},
+            "citations": None, "perspective": perspective, "perspective_disclosure": disclosure}
+    undisclosed = perspective_disclosure(_mismatch(), {"summary": "보고서는 A를 제시합니다."})
+    disclosed = perspective_disclosure(_mismatch(), {"summary": PERSPECTIVE_GAP_PHRASE})
+    rows = [row(_mismatch(), undisclosed), row(_mismatch(), disclosed), row(_mismatch(), None)]
+
+    summary = summarize_generation(rows)
+
+    assert summary["perspective_disclosure"] == {"answerable_evaluated": 2, "mismatch": 2,
+        "disclosed": 1, "undisclosed": 1}
+    assert summary["perspective"]["mismatch"] == 3

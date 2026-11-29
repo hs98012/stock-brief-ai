@@ -87,6 +87,16 @@ def perspective_outcome(expected_polarity: str, response: dict[str, Any]) -> dic
         "mismatch": answered and not expected_items, "mixed": bool(expected_items and opposite_items)}
 
 
+def perspective_disclosure(perspective: dict[str, Any] | None, response: dict[str, Any]) -> dict[str, Any] | None:
+    """A perspective mismatch is undisclosed unless the summary or notice carries the gap phrase."""
+    if perspective is None:
+        return None
+    from .analysis_service import PERSPECTIVE_GAP_PHRASE
+    texts = (response.get("summary") or "", response.get("insufficient_evidence_note") or "")
+    disclosed = any(PERSPECTIVE_GAP_PHRASE in text for text in texts)
+    return {"mismatch": perspective["mismatch"], "disclosed": disclosed,
+        "undisclosed": perspective["mismatch"] and not disclosed}
+
 def classify_outcome(result: dict[str, Any]) -> str:
     if "request_error" in result.get("failures", []):
         return "provider_error" if PROVIDER_ERROR_PATTERN.search(str(result.get("error", ""))) else "request_error"
@@ -104,6 +114,13 @@ def reevaluate_row(row: dict[str, Any], case: dict[str, Any]) -> dict[str, Any]:
         return row
     return {**row, "result": evaluate_case(case, row["response"], row.get("trace"))}
 
+
+def _disclosure_summary(answerable: list[dict[str, Any]]) -> dict[str, int]:
+    disclosures = [row["perspective_disclosure"] for row in answerable if row.get("perspective_disclosure")]
+    return {"answerable_evaluated": len(disclosures),
+        "mismatch": sum(item["mismatch"] for item in disclosures),
+        "disclosed": sum(item["mismatch"] and item["disclosed"] for item in disclosures),
+        "undisclosed": sum(item["undisclosed"] for item in disclosures)}
 
 def summarize_generation(rows: list[dict[str, Any]]) -> dict[str, Any]:
     citation_rows = [row["citations"] for row in rows if row.get("citations")]
@@ -132,4 +149,5 @@ def summarize_generation(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "answerable_answered": sum(outcome["answered"] for outcome in perspectives),
             "mismatch": mismatches, "mismatch_rate": _rate(mismatches, len(perspectives)),
             "mixed": sum(outcome["mixed"] for outcome in perspectives)},
+        "perspective_disclosure": _disclosure_summary(answerable),
     }
