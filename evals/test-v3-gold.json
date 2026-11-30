@@ -1,0 +1,170 @@
+{
+  "purpose": "test-v3 sealed gold. User-approved cases only. Cases without units are insufficient-evidence cases. Do not edit; publish a new version instead.",
+  "units": [
+    {
+      "case": "pa-doggebi",
+      "unit": "도깨비 변수",
+      "page_number": 1,
+      "literal_conditions": [
+        "게임성과 개발 방향성이 기존 대비로 변화가 있을 수 있는 변수"
+      ],
+      "source_scope": "native_text"
+    },
+    {
+      "case": "pa-gap",
+      "unit": "실적 단절 이유",
+      "page_number": 1,
+      "literal_conditions": [
+        "분기별 마일스톤에 대한 저감이 발생할 수 있는 상황에서 내년 신작 출시에 대한 공백기가 발생"
+      ],
+      "source_scope": "native_text"
+    },
+    {
+      "case": "pa-tp",
+      "unit": "목표주가 변경",
+      "page_number": 1,
+      "literal_conditions": [
+        "목표주가를 기존 5.3만원에서 3.3만원으로 하향한다"
+      ],
+      "source_scope": "native_text"
+    },
+    {
+      "case": "pa-3q-op",
+      "unit": "3Q26 영업이익",
+      "page_number": 3,
+      "table": {
+        "row_label": "영업이익",
+        "metric": "영업이익",
+        "period": "3Q26",
+        "unit": "십억원",
+        "value": "20.7",
+        "status": "actual"
+      },
+      "source_scope": "native_text"
+    },
+    {
+      "case": "he-asp-cause",
+      "unit": "판가 하락 배경",
+      "page_number": 1,
+      "literal_conditions": [
+        "국내 승강기 설치 대수가 -26% 감소한 영향이 시차를 두고 반영"
+      ],
+      "source_scope": "native_text"
+    },
+    {
+      "case": "he-special-div",
+      "unit": "회수금 사용 계획",
+      "page_number": 1,
+      "literal_conditions": [
+        "스페이스X 투자 회수금 전액을 특별배당 재원으로 사용하겠다고 밝힌 바 있다"
+      ],
+      "source_scope": "native_text"
+    },
+    {
+      "case": "he-asp",
+      "unit": "내수 평균 판매가격",
+      "page_number": 1,
+      "literal_conditions": [
+        "25년 8,100만원에서 7,300만원으로 하락했다"
+      ],
+      "source_scope": "native_text"
+    },
+    {
+      "case": "he-fin-2q",
+      "unit": "2Q26 금융업 영업이익",
+      "page_number": 2,
+      "table": {
+        "row_label": "금융업",
+        "metric": "영업이익",
+        "period": "2Q26",
+        "unit": "십억원",
+        "value": "50.8",
+        "status": "actual"
+      },
+      "source_scope": "native_text"
+    },
+    {
+      "case": "hmm-margin",
+      "unit": "마진 개선 이유",
+      "page_number": 1,
+      "literal_conditions": [
+        "운임 상승에 의한 레버리지 효과",
+        "분기 간 비용 반영 시점 차로 추가적인 일회성 원가율 하락"
+      ],
+      "source_scope": "native_text"
+    },
+    {
+      "case": "hmm-freight",
+      "unit": "운임 하향 이유",
+      "page_number": 1,
+      "literal_conditions": [
+        "수에즈 운하 병목 정상화, 컨테이너선 인도량 증가에 의한 공급 과잉"
+      ],
+      "source_scope": "native_text"
+    },
+    {
+      "case": "hmm-suez",
+      "unit": "수에즈 통행량",
+      "page_number": 4,
+      "literal_conditions": [
+        "현재 평년 통행량의 60% 수준"
+      ],
+      "source_scope": "native_text"
+    },
+    {
+      "case": "hmm-prev-op",
+      "unit": "2026E 영업이익(변경 전)",
+      "page_number": 2,
+      "table": {
+        "row_label": "영업이익",
+        "metric": "영업이익",
+        "period": "2026E",
+        "unit": "십억원",
+        "value": "2,481",
+        "status": "forecast"
+      },
+      "source_scope": "native_text"
+    },
+    {
+      "case": "sg-3q-drop",
+      "unit": "3분기 매출 감소 이유",
+      "page_number": 1,
+      "literal_conditions": [
+        "환율효과와 유럽시장에서의 계절적 비수기 영향으로 전분기 대비 매출이 대폭 감소했다"
+      ],
+      "source_scope": "native_text"
+    },
+    {
+      "case": "sg-4q-margin",
+      "unit": "수익성 제한 이유",
+      "page_number": 1,
+      "literal_conditions": [
+        "환율하락에 의한 마진 축소"
+      ],
+      "source_scope": "native_text"
+    },
+    {
+      "case": "sg-netcash",
+      "unit": "순현금",
+      "page_number": 2,
+      "literal_conditions": [
+        "순현금이 4,708억원이다"
+      ],
+      "source_scope": "native_text"
+    },
+    {
+      "case": "sg-4q-op",
+      "unit": "2026E 4QE 영업이익",
+      "page_number": 3,
+      "table": {
+        "row_label": "영업이익",
+        "metric": "영업이익",
+        "period": "2026E4QE",
+        "unit": "억원",
+        "value": "102",
+        "status": "forecast"
+      },
+      "source_scope": "native_text"
+    }
+  ]
+}

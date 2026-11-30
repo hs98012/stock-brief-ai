@@ -1128,5 +1128,16 @@
 - 작성 중 제외: HMM 3쪽 "부문별 실적 전망" 표에는 단위 표기가 없어, 단위가 적힌 2쪽 표로 케이스를 바꿨다(`hmm-prev-op`).
 - 리뷰 때 볼 점: `sg-4q-op`의 값 `102`는 4쪽 다른 숫자에도 들어 있지만 gold는 3쪽만 인정한다. `he-fin-2q`는 연결조정 전 부문 값이다. `pa-none-sales`의 원문 누적 판매량은 모두 가정값이다.
 
+**test-v3 승인과 봉인 (2026-11-30)**
+- 승인 방법: PDF 뷰어가 연결되지 않아, 원본 PDF 4개와 근거 위치에 빨간 상자를 그린 쪽 이미지(원본에서 렌더링)를 보냈다. 사용자(hs98012)가 채팅 질문 카드에서 케이스별로 승인 또는 반려를 골랐다. 근거 부족 케이스는 문서 전체에 답이 없다는 판정을 승인했다. 결과는 초안의 `review`에 기록했다.
+- 결과: **승인 21, 반려 0.** note를 남긴 케이스는 4개다(`hmm-margin`, `he-fin-2q`, `hmm-prev-op`, `sg-4q-op`).
+- 규모: 4문서 21케이스. 답 있음 16개(16단위, `semantic` 8, `exact_numeric_period` 8), 근거 부족 5개(`semantic` 1, `exact_numeric_period` 4). 9단계 목표 규모(2문서 이상, 답 있는 8케이스 이상, 두 유형 포함)를 채웠다.
+- 봉인 파일 (이후 수정 금지):
+  - `evals/test-v3-cases.json` sha256 `b2b00fdded8b74be00abc2a1301b5ab3430da0274b9d74b511a952b482481594`
+  - `evals/test-v3-gold.json` sha256 `d0190a69b098db3b7031d0ef091c48be818d035c94b57e9b43ec9c4c970dca63`
+  - 승인 기록이 담긴 `evals/drafts/test-v3-draft.json` sha256 `14431af75e987c5e52d5794d000bf14bab7fbc889abb7ccf85f4390026d5d64c`
+- 형식: test-v2와 같고 cases에 `answerable`을 더했다. 근거 부족 케이스는 gold unit이 없다.
+- 이 시점까지 test-v3로 검색이나 평가를 실행한 적이 없고, 문서 4개를 DB에 업로드하지 않았다. 봉인 뒤에도 dev 결과를 사용자가 확인한 다음에만 실행한다.
+
 **README 반영 (2026-11-26)**: README "RAG 보강 평가"에 "분석 필터 보강" 표와 측정 조건을 추가했다. 담은 내용은 dev 통과 10→12, 잘못된 거절 4/12→0/12, 관점 불일치 1/12→2/12, 근거 부족 거절 5/5, citation 16/16→21/21, test-v2 4/13→4/13이다. dev 개선이 특정 문서 표현(ASP, Foundry 표기)에 한정되고 봉인셋에서 효과가 없었다는 점도 함께 적었다.
 - `./scripts/check.sh` 통과 (2026-11-26, README 반영 후): backend 809 passed, frontend 17 passed, lint, build.
