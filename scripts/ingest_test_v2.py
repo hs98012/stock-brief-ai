@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Ingest and embed the sealed test-v2 PDFs with the current backend code.
+"""Ingest and embed the sealed test PDFs (--set test-v2 or test-v3) with the current backend code.
 
-Reads document metadata from evals/drafts/test-v2-draft.json, refuses any PDF whose
+Reads document metadata from evals/drafts/<set>-draft.json, refuses any PDF whose
 SHA-256 differs from that record, then runs the same ingest_document / embed_document
 service calls as the API. Runs no search. Prints one JSON line per document.
 """
+import argparse
 import hashlib
 import io
 import json
@@ -22,12 +23,11 @@ from app.embeddings import OllamaEmbeddingProvider  # noqa: E402
 from app.models import DocumentType  # noqa: E402
 from app.service import ingest_document  # noqa: E402
 
-DRAFT_PATH = ROOT / "evals/drafts/test-v2-draft.json"
-PDF_DIR = ROOT / "test-v2"
+SETS = ("test-v2", "test-v3")
 
 
-def _ingest_one(db, record: dict, provider: OllamaEmbeddingProvider) -> dict:
-    data = (PDF_DIR / record["filename"]).read_bytes()
+def _ingest_one(db, pdf_dir: Path, record: dict, provider: OllamaEmbeddingProvider) -> dict:
+    data = (pdf_dir / record["filename"]).read_bytes()
     if hashlib.sha256(data).hexdigest() != record["sha256"]:
         raise SystemExit(f"sha256 mismatch: {record['filename']}")
     upload = UploadFile(file=io.BytesIO(data), filename=record["filename"])
@@ -42,11 +42,14 @@ def _ingest_one(db, record: dict, provider: OllamaEmbeddingProvider) -> dict:
 
 
 def main() -> None:
-    records = json.loads(DRAFT_PATH.read_text())["documents"]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--set", dest="name", choices=SETS, default="test-v2")
+    name = parser.parse_args().name
+    records = json.loads((ROOT / f"evals/drafts/{name}-draft.json").read_text())["documents"]
     provider = OllamaEmbeddingProvider()
     with SessionLocal() as db:
         for record in records:
-            print(json.dumps(_ingest_one(db, record, provider), ensure_ascii=False, default=str), flush=True)
+            print(json.dumps(_ingest_one(db, ROOT / name, record, provider), ensure_ascii=False, default=str), flush=True)
 
 
 if __name__ == "__main__":
