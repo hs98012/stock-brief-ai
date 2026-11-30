@@ -1093,8 +1093,8 @@
 - [x] 13단계 채택 기준 1~5 모두 충족(기준 5는 "낮지 않음"만 충족, 개선 없음).
 - `./scripts/check.sh` 통과 (2026-11-26, test-v2 측정 기록 후, HEAD `1690d4c` + 플랜 변경): backend 809 passed, frontend 17 passed, lint, build. 임시 worktree 2개는 측정 후 제거했다.
 
-### 후속 과제: test-v2 미포함 9개 unit 원인 분석 (미착수)
-- [ ] 대상: test-v2에서 분석 packet에 들어가지 않은 gold unit 9개. 보강 전후(`79699a8`, `1690d4c`) 모두 미포함이다.
+### 후속 과제: test-v2 미포함 9개 unit 원인 분석 (2026-11-30 진단 완료, 수정 미착수)
+- [x] 대상: test-v2에서 분석 packet에 들어가지 않은 gold unit 9개. 보강 전후(`79699a8`, `1690d4c`) 모두 미포함이다.
   - cj-bio, cj-2028-op, sb-growth, sb-tp-cut, sb-4q-op, isu-backlog, isu-4q-op, hs-3q-op, hs-shock
 - **전제**: 원인을 분석하면 test-v2를 개발에 쓰게 된다. 그 시점부터 test-v2는 개발용(dev)으로 전환하고, 일반화 확인용 결과로 더 이상 보고하지 않는다.
 - **새 봉인셋이 필요하다**: 분석 결과로 수정한 효과를 확인하려면 새 봉인셋(test-v3)이 필요하다. 9단계와 같은 절차를 따른다.
@@ -1138,6 +1138,48 @@
   - 승인 기록이 담긴 `evals/drafts/test-v3-draft.json` sha256 `14431af75e987c5e52d5794d000bf14bab7fbc889abb7ccf85f4390026d5d64c`
 - 형식: test-v2와 같고 cases에 `answerable`을 더했다. 근거 부족 케이스는 gold unit이 없다.
 - 이 시점까지 test-v3로 검색이나 평가를 실행한 적이 없고, 문서 4개를 DB에 업로드하지 않았다. 봉인 뒤에도 dev 결과를 사용자가 확인한 다음에만 실행한다.
+
+**test-v2 dev 전환과 분석 방법 (2026-11-30, 분석 실행 전에 적음)**
+- **지금부터 test-v2는 dev다.** 이 시점 이후의 test-v2 결과는 일반화 확인으로 보고하지 않는다. 봉인 파일 자체(`evals/test-v2-*.json`)는 수정하지 않는다. 일반화 확인은 test-v3만 쓴다.
+- 이번에는 진단만 한다. `backend/app`, 측정 스크립트, gold를 바꾸지 않고 test-v3를 쓰지 않는다. DB는 읽기 전용 트랜잭션으로만 조회한다. 생성 모델은 부르지 않는다(질의 임베딩만 Ollama `bge-m3`).
+- 13개 unit 모두를 추적한다(미포함 9개, 대조군으로 포함 4개). 재현한 packet 포함이 기존 4/13과 unit별로 같은지 먼저 확인하고, 다르면 원인 분류를 하지 않는다.
+- unit마다 아래 단계를 차례로 보고, 근거가 처음 사라지는 단계를 주원인으로 적는다. 뒤 단계에서도 막히면 추가 원인으로 적는다.
+  1. 적재: gold 문구·값이 같은 페이지 `final_text`와 청크에 있는가
+  2. 질문 해석: `requirement_resolution`과 `early_exit`
+  3. 후보: `document_candidates`에 gold를 온전히 담은 span이 있는가(문장 분리, 표 fact)
+  4. 품질 필터  5. 관점 필터  6. focus 필터  7. 중복 제거와 `top_k` 선택
+
+**test-v2 미포함 9개 unit 원인 분석 결과 (2026-11-30, test-v2 dev 전환 후, 진단만)**
+- 재현 확인: 커밋 `38c8714` + 플랜 문서 변경 상태에서 13개 unit의 포함 여부가 기존 기록(`analysis-packet-test-v2-20261130-perspective-gap`, 4/13)과 unit별로 모두 같다. test-v2 봉인 파일 SHA-256도 봉인 값과 같다. DB는 읽기 전용 트랜잭션이고, 생성 모델과 test-v3는 쓰지 않았다.
+- 원본: `evals/results/test-v2-diagnosis-20261130/` (trace, 가정 실행 2개, 사용한 스크립트. Git 제외 폴더)
+
+**처음 막히는 단계: 적재 4, 질문 해석 4, 후보 문장 분리 1.** 검색 순위나 `top_k`가 주원인인 unit은 없다.
+
+| unit | 첫 단계 | 확인한 원인 | 뒤 단계에서 추가로 막히는 것 |
+|---|---|---|---|
+| cj-2028-op | 1 적재 | 값이 어떤 청크에도 없고 fact도 없다. Paddle 표의 행·열·값은 맞지만 `_column_aligned`가 거절했다(`header_value_column_geometry_unverified`). 2028F 머리글과 값 셀의 오른쪽 끝 차이가 약 3.7pt로 허용치 약 3.3pt(좁은 폭의 10%)를 조금 넘는다. 2026F·2027F는 통과했다 | 2 (맞는 fact가 없어 `coverage_incomplete`) |
+| sb-4q-op | 1 적재 | 2쪽은 청크 0개, `index_segments` 0, fact 0이다. 첫 Paddle 표 머리글(`251Q`~`264Q(F)`, `FY25`~`FY27(F)`)이 모두 `PERIOD_CELL`에 맞지 않아 머리글이 하나도 잡히지 않는다 | 2 (질문 `4Q26`과 원문 `264Q(F)`도 같은 기간으로 맞춰지지 않음) |
+| sb-growth | 1 적재 | `final_text`에 문구가 없다. native 흐름은 사이드바 값이 문장 중간에 끼었고(`NAND 전 주요주주 환 투자`), Paddle 흐름은 `신규 팹`을 `신규 팬`으로 읽었다 | 없음(후보 자체가 없음) |
+| hs-shock | 1 적재 | 둘째 문구 "다른 원인은 원달러 환율 하락이다"가 `final_text`에는 두 번 있지만 어떤 청크에도 없다. 승인되지 않은 이유까지는 추적하지 않았다 | 2 (`원인`이 있는데 narrative 요구가 없어 `unsupported_requirement`), 3 (두 문구가 다른 문장), 5 (첫 문구 neutral) |
+| isu-backlog | 2 질문 해석 | `수주잔고`가 지표 어휘(`ROOTS`)에 없어 지표가 비고, 모든 fact가 `metric_unspecified`로 탈락해 `coverage_incomplete` | 가정 실행에서는 포함됨 |
+| isu-4q-op | 2 질문 해석 | 질문 기간 `4Q26`과 fact 기간 `4Q26F`를 다른 기간으로 본다(`period_mismatch`). 가장 가까운 fact들은 `연결` 범위도 확인되지 않았다 | 가정 실행에서는 포함됨 |
+| hs-3q-op | 2 질문 해석 | `증감률`이 있으면 무조건 `unsupported_requirement`다 | 5 (근거 문장 neutral: `영업이익은 2억원(-99.3%yoy)`에 방향 단어가 없음) |
+| sb-tp-cut | 2 질문 해석 | `목표주가`가 있으면 무조건 `unsupported_requirement`다 | 6 (focus `목표주가`, `하향한`이 근거 문장에 없음) |
+| cj-bio | 3 후보 | 두 문구가 서로 다른 문장이라 둘을 다 담은 span이 없다 | 5 (두 문장 모두 fact가 없어 neutral) |
+
+- 가정 실행(원인 확인용, 설정 후보 아님): 질문 해석 관문을 열면 4/13 → 5/13으로 `isu-4q-op`만 늘었다. `isu-backlog`는 검색 쪽 요구 판정까지 열어야 포함됐다. 나머지 7개는 관문을 열어도 packet에 들어가지 않는다.
+
+**함께 확인한 것**
+- **포함된 4개 중 2개는 의도한 경로로 들어온 것이 아니다.** `isu-margin`, `isu-bottleneck`의 gold 문장 자체는 neutral이라 빠졌다. 같은 내용을 공백 없이 이어 붙인 긴 Paddle 문단(439자, 306자)이 다른 절의 fact(`매출액 성장`, `수익성 회복`) 때문에 positive로 통과했다. `isu-backlog`, `isu-4q-op`의 가정 실행 포함도 같은 긴 문단이다.
+- **관점 판정 오류 2건.** "환율 하락이 매출액 성장에 부담으로 작용"이 `매출액 성장` positive, "수익성 개선은 아쉬운 상황"이 `수익성 개선` positive로 판정됐다. 지금 packet에 쓰이는 것은 앞의 것이다.
+- **gold 단위의 한계.** `cj-bio`, `hs-shock`은 한 span에 두 문구를 모두 요구해, 두 문장이 각각 packet에 들어가도 미포함으로 센다. 봉인 gold는 고치지 않는다. test-v3에도 두 문구 단위가 1개(`hmm-margin`) 있지만 봉인했으므로 그대로 둔다.
+- 4/13이라는 값 하나로 관점·focus 필터 효과를 판단하면 안 된다. 13단계가 바꾼 관점·focus 필터가 첫 원인인 unit은 0개여서, 봉인셋에서 효과가 없던 결과와 맞는다.
+
+**수정 후보 (미실행, 사용자 결정 필요)**
+1. 질문 해석: 실적·추정 기간 접미사(`4Q26`↔`4Q26F`) 처리, 지표 어휘(`수주잔고`), 원인 질문의 narrative 요구. 대상 4개 중 다른 단계 수정 없이 기대할 수 있는 것은 `isu-backlog`, `isu-4q-op`이다. 완화이므로 dev 근거 부족 거절 5/5 유지가 필수 조건이다. `목표주가` 거절은 투자 판단 금지와 관련될 수 있어 따로 결정한다.
+2. 적재: 기간 머리글 형식(`264Q(F)`, `FY26(F)`), 열 정렬 허용치, 사이드바 분리. 재추출·재임베딩이 필요하고 영향 범위가 가장 크다.
+3. 관점: 긴 문단이 다른 절의 fact로 통과하는 문제와 부정 평가가 붙은 개선·성장 판정 오류. packet 수를 줄일 수 있어 정확도 과제로 따로 잰다.
+- 이 규칙들은 test-v2(dev)에서 나왔으므로 효과는 test-v3로 확인한다. test-v3는 dev 결과를 사용자가 확인한 뒤에만 실행한다.
 
 **README 반영 (2026-11-26)**: README "RAG 보강 평가"에 "분석 필터 보강" 표와 측정 조건을 추가했다. 담은 내용은 dev 통과 10→12, 잘못된 거절 4/12→0/12, 관점 불일치 1/12→2/12, 근거 부족 거절 5/5, citation 16/16→21/21, test-v2 4/13→4/13이다. dev 개선이 특정 문서 표현(ASP, Foundry 표기)에 한정되고 봉인셋에서 효과가 없었다는 점도 함께 적었다.
 - `./scripts/check.sh` 통과 (2026-11-26, README 반영 후): backend 809 passed, frontend 17 passed, lint, build.
