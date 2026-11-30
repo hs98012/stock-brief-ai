@@ -20,6 +20,7 @@ evals/results/
 # Local original evaluation PDFs must not enter Git.
 holdout-v1/*.pdf
 test-v2/*.pdf
+test-v3/*.pdf
 
 # Local Claude Code session config (launch configs may point outside this project).
 .claude/
