@@ -1121,5 +1121,12 @@
 - PyMuPDF로 모든 쪽에 원문 텍스트가 있고 문서마다 `find_tables()`가 표를 찾는 것을 확인했다.
 - 한계: 증권사는 3곳이고 상상인증권이 2개다. DS투자증권은 test-v2(이수페타시스)와 겹쳐 서식이 비슷할 수 있다.
 
+**test-v3 초안 (2026-11-30, 사용자 승인 전, 검색·평가 실행 안 함)**
+- 파일: `evals/drafts/test-v3-draft.json`. 4문서 21케이스. 답 있는 16개(문서당 4개, `semantic` 8, `exact_numeric_period` 8)와 근거 부족 5개(`semantic` 1, `exact_numeric_period` 4)다. 답 있는 케이스의 근거 단위는 1개씩이다.
+- 근거 부족 케이스는 `answerable: false`, `expected_pages: []`, `units: []`로 적고, 없는 표현(`absent_terms`)과 헷갈리기 쉬운 원문 내용(`near_miss`)을 남겼다.
+- 자동 확인: 문서 SHA-256 4개가 일치한다. 모든 근거 문구와 표 값이 공백 제거 기준으로 지정 페이지의 native 텍스트에 있고, `absent_terms`는 문서 전체에 없다. 이 확인은 원문 대조 승인을 대신하지 않는다.
+- 작성 중 제외: HMM 3쪽 "부문별 실적 전망" 표에는 단위 표기가 없어, 단위가 적힌 2쪽 표로 케이스를 바꿨다(`hmm-prev-op`).
+- 리뷰 때 볼 점: `sg-4q-op`의 값 `102`는 4쪽 다른 숫자에도 들어 있지만 gold는 3쪽만 인정한다. `he-fin-2q`는 연결조정 전 부문 값이다. `pa-none-sales`의 원문 누적 판매량은 모두 가정값이다.
+
 **README 반영 (2026-11-26)**: README "RAG 보강 평가"에 "분석 필터 보강" 표와 측정 조건을 추가했다. 담은 내용은 dev 통과 10→12, 잘못된 거절 4/12→0/12, 관점 불일치 1/12→2/12, 근거 부족 거절 5/5, citation 16/16→21/21, test-v2 4/13→4/13이다. dev 개선이 특정 문서 표현(ASP, Foundry 표기)에 한정되고 봉인셋에서 효과가 없었다는 점도 함께 적었다.
 - `./scripts/check.sh` 통과 (2026-11-26, README 반영 후): backend 809 passed, frontend 17 passed, lint, build.
