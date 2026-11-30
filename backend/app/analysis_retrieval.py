@@ -28,6 +28,12 @@ QUESTION_STOPWORDS = {"보고서", "읽고", "주식", "초보자", "관점", "�
 GENERIC_FOCUS_TERMS = {"실적", "위험", "요인", "전망", "긍정", "부정", "시장", "기대", "내용"}
 
 
+# A sentence ends at a period before whitespace/end, or at a Hangul sentence end that the
+# extraction glued to the next sentence. Decimals, dates, numbering and abbreviations stay whole.
+SENTENCE = re.compile(
+    r".+?(?:(?<!\d)[.!?。](?!\d)(?=\s|$)|(?<=[가-힣]{2})[.!?。](?=[가-힣A-Za-z(‘“])|(?<=다)[.!?。](?=\d))", re.DOTALL)
+
+
 def _sentence_spans(source: str) -> list[tuple[int, int]]:
     """Return exact, complete sentence/paragraph ranges within a chunk."""
     ranges: list[tuple[int, int]] = []
@@ -61,7 +67,7 @@ def _sentence_spans(source: str) -> list[tuple[int, int]]:
         while content_start < block_end and source[content_start] in " \t\r\n-•·":
             content_start += 1
         cursor = content_start
-        for match in re.finditer(r".+?(?<!\d)[.!?。](?!\d)(?=\s|$)", source[content_start:block_end], re.DOTALL):
+        for match in SENTENCE.finditer(source[content_start:block_end]):
             start, end = content_start + match.start(), content_start + match.end()
             while start < end and source[start].isspace():
                 start += 1

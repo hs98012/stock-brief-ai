@@ -18,6 +18,12 @@ METRIC = re.compile("|".join(re.escape(word) + (r"(?![A-Za-z])" if word.isascii(
 CHANGE = re.compile(r"상회|하회|증가|감소|급상승|상승|하락|확대|축소|개선|악화|둔화|부진|저조|증대|회복|급증|급감|급등|급락|성장|인상|인하(?![여한고])|상향|하향|부담|병목|적자|손실")
 UP = {"상회", "증가", "급상승", "상승", "확대", "개선", "증대", "회복", "급증", "급등", "성장", "인상", "상향"}
 DOWN = {"하회", "감소", "하락", "축소", "악화", "둔화", "부진", "저조", "급감", "급락", "인하", "하향"}
+# A growth word directly followed (particles only) by a negative evaluation is not good news.
+NEGATIVE_EVALUATION = re.compile(r"^(?:세|성|폭|률)?\s*(?:폭|속도)?(?:에도|에는|에|은|는|이|가|도|의)?\s*(?:부담|아쉬|아쉽|제한|둔화|미흡)")
+# 완화/해소 must attach directly to the burden, slowdown or worry it relieves.
+RELIEF = re.compile(r"^\s*(?P<worry>(?:우려|부담)?)(?:이|가|은|는|도|을|를|의)?\s*(?P<relief>완화|해소)(?P<rest>.{0,15})")
+RELIEF_UNCERTAIN = re.compile(r"않|못|없|어렵|아니|여부|지연|불확실|불투명|필요|될지|제한|미미")
+RELIEVABLE = {"부담", "둔화"}
 UNSAFE = re.compile(r"매수|매도|목표주가|저평가|매력|투자\s*기회|주가\s*(?:상승|하락|전망|충격)|수익\s*보장")
 GENERIC = re.compile(r"^(?:(?:긍정|부정|주의|위험)\s*요인[:：]?\s*)|^(?:실적\s*개선\s*(?:기대|전망)|수요\s*관련\s*전망)$")
 
@@ -37,6 +43,13 @@ class EconomicFact:
 def matching_text(value: str) -> str:
     # Handle extraction wrapping only; raw source and page offsets stay separate.
     return re.sub(r"\s+", " ", normalize_display_quote(value)).strip()
+
+
+def _relief(direction: str, suffix: str) -> re.Match | None:
+    match = RELIEF.match(suffix)
+    if match is None or RELIEF_UNCERTAIN.search(match["rest"]):
+        return None
+    return match if match["worry"] or direction in RELIEVABLE else None
 
 
 def economic_facts(quote: str) -> list[dict]:
@@ -119,12 +132,20 @@ def economic_facts(quote: str) -> list[dict]:
                 polarity = "ambiguous"
             else:
                 comparison = comparison_match.group() if comparison_match else None
+            phrase_end = metric.end() + change.end()
+            relief = _relief(direction, suffix)
+            if relief and polarity == "negative":
+                polarity = "positive"
+                direction = " ".join(part for part in (direction, relief["worry"], relief["relief"]) if part)
+                phrase_end += relief.end("relief")
+            elif not relief and polarity == "positive" and direction in UP and NEGATIVE_EVALUATION.match(suffix):
+                polarity = "ambiguous"
             prefix = clause[:metric.start()].strip(" ,:-•")
             subject_match = re.search(r"([가-힣A-Za-z0-9/·]+(?:\s+[가-힣A-Za-z0-9/·]+){0,2})\s*(?:의|부문)?\s*$", prefix)
             subject = subject_match.group().strip() if subject_match else ""
             if re.search(r"기대|컨센서스|\d|[은는을를]$|관련|따라|속에|통해|향후|중후반|병목은|큼|연결되는", subject):
                 subject = ""
-            phrase = clause[metric.start():metric.end() + change.end()].strip()
+            phrase = clause[metric.start():phrase_end].strip()
             # "시장 기대를 상회했다" describes a reported result. A benchmark
             # containing 기대/예상 is not itself a forecast qualifier.
             certainty_context = re.sub(r"시장\s*(?:기대치?|예상치)|컨센서스|기대치|기존\s*추정치", "", suffix)
