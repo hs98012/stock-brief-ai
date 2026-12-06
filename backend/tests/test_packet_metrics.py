@@ -143,6 +143,12 @@ def test_test_v3_split_requires_explicit_final_confirmation():
     check_split_allowed("test-v3", confirm_final=True)
 
 
+def test_test_v4_split_requires_explicit_final_confirmation():
+    with pytest.raises(SystemExit):
+        check_split_allowed("test-v4", confirm_final=False)
+    check_split_allowed("test-v4", confirm_final=True)
+
+
 def test_case_packet_lists_items_for_before_after_comparison():
     case = {"id": "c1", "answerable": False}
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ingest and embed the sealed test PDFs (--set test-v2 or test-v3) with the current backend code.
+"""Ingest and embed the sealed test PDFs (--set test-v2, test-v3 or test-v4) with the current backend code.
 
 Reads document metadata from evals/drafts/<set>-draft.json, refuses any PDF whose
 SHA-256 differs from that record, then runs the same ingest_document / embed_document
@@ -23,7 +23,7 @@ from app.embeddings import OllamaEmbeddingProvider  # noqa: E402
 from app.models import DocumentType  # noqa: E402
 from app.service import ingest_document  # noqa: E402
 
-SETS = ("test-v2", "test-v3")
+SETS = ("test-v2", "test-v3", "test-v4")
 
 
 def _ingest_one(db, pdf_dir: Path, record: dict, provider: OllamaEmbeddingProvider) -> dict:

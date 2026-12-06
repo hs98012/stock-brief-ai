@@ -3,6 +3,7 @@
 
 Calls the running analysis API (LOCAL_ONLY default) once for each pre-registered target case of
 test-v2/test-v3 (both dev since 2026-11-30/12-01) and for the five test-v3 insufficient cases.
+With --split test-v4 (sealed; needs --confirm-final) it calls every test-v4 case instead.
 Records, per case, every response item and citation, and whether each gold unit is matched by a
 citation of a neutral evidence item (page + literal/table condition, app.retrieval_metrics).
 Never edits gold. Refuses to reuse an output folder.
@@ -42,6 +43,8 @@ def _load(split: str) -> tuple[list[dict], list[dict], dict]:
 
 
 def selected_cases(split: str, cases: list[dict]) -> list[dict]:
+    if split == "test-v4":
+        return list(cases)
     targets = set(TARGETS.get(split, ()))
     return [case for case in cases if case["id"] in targets
             or (split == INSUFFICIENT_SPLIT and case.get("answerable") is False)]
@@ -86,7 +89,12 @@ def main() -> int:
     parser.add_argument("--api-base-url", default="http://localhost:8001")
     parser.add_argument("--timeout", type=float, default=630)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--split", choices=("targets", "test-v4"), default="targets")
+    parser.add_argument("--confirm-final", action="store_true", help="test-v4 봉인셋 확인 실행에 필요")
     args = parser.parse_args()
+    if args.split == "test-v4" and not args.confirm_final:
+        raise SystemExit("test-v4는 봉인셋입니다. --confirm-final 없이 실행하지 않습니다.")
+    splits = ("test-v4",) if args.split == "test-v4" else ("test-v2", "test-v3")
     if args.output_dir.exists():
         raise SystemExit(f"{args.output_dir} 가 이미 있습니다. 기존 결과를 덮어쓰지 않습니다.")
     api = args.api_base_url.rstrip("/")
@@ -94,7 +102,7 @@ def main() -> int:
     run = {"started_at": datetime.now(timezone.utc).isoformat(), "commit": _git("rev-parse", "HEAD"),
         "worktree_dirty": bool(_git("status", "--porcelain")), "api_base_url": api, "inputs": {}}
     rows = []
-    for split in ("test-v2", "test-v3"):
+    for split in splits:
         cases, gold, hashes = _load(split)
         run["inputs"][split] = hashes
         for case in selected_cases(split, cases):

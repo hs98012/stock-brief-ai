@@ -37,7 +37,8 @@ FIXTURES_DIR = ROOT / "evals" / "fixtures"
 DEFAULT_TOP_K = 10  # AnalysisRequest.top_k default
 LABELS = {"dev": "dev 기준 (기대 페이지 단위)",
     "test-v2": "test-v2 (gold 단위, 2026-11-30 dev 전환 후)",
-    "test-v3": "test-v3 봉인셋 확인 (gold 단위, test-v3 첫 번째 사용)"}
+    "test-v3": "test-v3 (gold 단위, 2026-12-01 dev 전환 후)",
+    "test-v4": "test-v4 봉인셋 확인 (gold 단위, 중립 근거 과제 완료 조건 8: 기준선·후보 각 1회)"}
 
 
 def _sha256(path: Path) -> str:
@@ -120,7 +121,7 @@ def _summary_markdown(run: dict, summary: dict, rows: list[dict]) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", choices=ALLOWED_SPLITS, default="dev")
-    parser.add_argument("--confirm-final", action="store_true", help="test-v2/test-v3 최종 확인 1회 실행에만 사용")
+    parser.add_argument("--confirm-final", action="store_true", help="test-v2/test-v3/test-v4 확인 실행에 필요")
     parser.add_argument("--top-k", type=int, default=DEFAULT_TOP_K)
     parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args()

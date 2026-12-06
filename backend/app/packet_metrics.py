@@ -11,8 +11,8 @@ from typing import Any
 
 from app.retrieval_metrics import compact, unit_matches
 
-ALLOWED_SPLITS = ("dev", "test-v2", "test-v3")
-FINAL_ONLY_SPLITS = ("test-v2", "test-v3")
+ALLOWED_SPLITS = ("dev", "test-v2", "test-v3", "test-v4")
+FINAL_ONLY_SPLITS = ("test-v2", "test-v3", "test-v4")
 
 
 def check_split_allowed(split: str, *, confirm_final: bool) -> None:
