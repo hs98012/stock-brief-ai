@@ -1357,7 +1357,8 @@
 - **사용자 결정 (2026-12-06)**: 값·이유를 묻는 질문에 중립(neutral) 원문 근거를 답으로 보여 주는 응답 경로를 만든다. 근거: `docs/failure-analysis.md`의 실패 25개 중 판정 규칙 15개(관점 8, 질문 해석 7). 지금은 `analysis_retrieval.py`의 관점 필터가 positive/negative만 통과시키고 `analysis_service._validated_items`가 positive/negative 후보만 항목으로 만들어, 필터만 열면 지표만 오르고 응답은 바뀌지 않는다.
 - 이 과제는 위 "본문 수치 문장" 과제의 착수 조건 0(중립 근거의 응답 경로)을 먼저 해결한다. 그 과제는 이 과제가 끝난 뒤 다시 판단한다.
 - [x] 완료 조건 사용자 확인 (2026-12-06)
-- [ ] 구현과 dev 측정
+- [x] 구현과 dev 측정 (2026-12-06, 변형 1개, 아래 "변형 1 dev 결과")
+- [ ] 일반화 확인: test-v4 기준선·후보 각 1회 (사용자가 dev 결과를 확인한 뒤)
 
 **완료 조건 (2026-12-06 사용자 확정. [제안]은 Claude가 더한 뒤 함께 확정됨. 결과를 본 뒤 바꾸지 않는다)**
 0. **기준선**: 구현 전 HEAD에서 dev 생성 17케이스(Ollama `gemma3:4b`, `LOCAL_ONLY`, 1회), dev 검색 11질의, test-v2·test-v3(둘 다 dev) packet을 잰다.
@@ -1423,3 +1424,19 @@
 - dev 생성 17케이스 1차(run `e757104f`, 07:59~08:10Z): 첫 요청 1건이 HTTP 500(DB 컨테이너 재시작 직후 `InvalidatePoolError`)으로 제외됐다. 나머지 16건은 통과 12, citation 17/17, 근거 부족 거절 5/5, 잘못된 거절 0/11, 관점 불일치 2/11, 미고지 0/11.
 - dev 생성 17케이스 재실행(run `ecc9e92f`, 08:11~08:19Z, worktree 깨끗함): **통과 12/17**, citation 21/21(1.0), 근거 부족 거절 5/5, 잘못된 거절 0/12, 관점 불일치 2/12, 미고지 0/12. 분포 passed 12, judged_mismatch 2, retrieval 1, analysis_filter 2. 회귀 비교는 이 재실행을 기준으로 한다.
 - 대상·근거 부족 응답(`scripts/measure_neutral_targets.py`, 08:21~08:28Z): 대상 7개 모두 중립 근거 항목 citation 0(응답에 해당 필드 없음). isu-margin·hmm-freight는 completed(호재·악재 항목 있음), 나머지 5개는 insufficient_evidence. test-v3 근거 부족 5케이스는 모두 insufficient_evidence, 항목 0개. 이 실행의 `worktree_dirty=true`는 새로 추가한 측정 스크립트(추적 안 된 파일) 때문이다. 서버 코드는 `187dfd1`에서 시작해 그대로였다.
+
+**변형 1 구현 (2026-12-06, 커밋 `9f1ccfd` 테스트 RED → `a2f89ab` 구현)**
+- RED: `backend/tests/test_neutral_evidence.py`를 먼저 커밋했고, 새 이름(`NEUTRAL_EVIDENCE_LIMIT` 등)이 없어 수집 단계에서 ImportError로 실패했다. 구현 중 테스트 두 곳을 고쳤다(기대값은 그대로). 값 질문 행의 회사명을 질문 회사로 맞췄고, top_k 테스트의 긍정 문장에 초점어(`단절`)를 넣었다. 처음 쓴 문장은 초점 필터에서 빠져 긍정 행이 0개였다.
+- 질문 유형(`backend/app/question_intent.py`, 규칙만 사용): 관점어(`긍정`·`호재`·`부정`·`악재`·`위험`·`부담`·`리스크`)가 있으면 해당 없음. 그 외 값 `얼마|몇|수치|금액|단위`, 이유 `evidence_bundle.CAUSE`(`이유|원인|배경|영향|근거|왜|기여`)와 `요인|변수`, 계획 `계획|어떻게 쓰|쓰겠|활용|용도` 순서로 판정한다. 범용 호재·악재 요약 질문은 제외한다. `CAUSE`만 기존 어휘이고 나머지는 새로 정했다. [제안]의 "기존 어휘 재사용"과 다르며, `요인`·`변수`·계획 어휘는 대상 케이스(pa-doggebi, he-special-div)를 보고 정했다(과적합 공개).
+- 검색(`collect_analysis_evidence`): 질문 유형이 있을 때만 품질 `valid`인 neutral 문장을 따로 모은다. 값 질문은 비일반 초점어가 모두, 이유·계획 질문은 하나 이상 문장에 있어야 한다. 초점어가 없는 질문은 허용하지 않는다. 기존 호재·악재 packet(`top_k` 포함)을 만든 뒤 겹치지 않는 neutral 문장을 최대 3개 뒤에 붙이고 `neutral_evidence=True`로 표시한다.
+- 응답: `neutral_items`(최대 3, 항목마다 `evidence_chunk_ids` 1개, `보고서는 “원문”라고 적었습니다.`)를 추가했다. 표시된 행은 생성 prompt에 넣지 않는다. citation은 기존 `_citation` 검증을 통과한 것만 쓰고, 투자 권유 표현(`_unsafe_text`, 요약 금지어)이 있는 문장은 버린다. 호재·악재 후보 없이 중립 항목만 있으면 생성을 부르지 않고 `completed`, 고정 요약(`보고서 원문에서 질문과 관련된 문장을 그대로 인용합니다. 해석이나 판단은 덧붙이지 않았습니다.`)을 돌려준다.
+- 프론트: `원문 근거` 영역에 문장과 출처 카드를 표시한다. 계약 문서 4개를 갱신했다. `./scripts/check.sh` 통과(백엔드 908, 프론트 19).
+- 기존 dev·test 질문의 유형 분포(같은 규칙): audit dev 11문항 중 이유 3·값 4, test-v2 13문항 중 이유 6·값 6, test-v3 21문항 중 이유 8·값 11·계획 1. 대부분의 질문이 이 경로에 들어간다.
+
+**변형 1 dev 결과 (2026-12-06, 커밋 `5de0489`, worktree 깨끗함, 결과 `evals/results/neutral-evidence-20261206-candidate1/`)**
+- 조건 2 (대상 7개): **4/7** (사전 목표 4 이상, 충족). `isu-bottleneck`, `pa-gap`, `he-special-div`, `hmm-freight`의 gold 단위가 packet에 새로 들어왔고(test-v2 packet 2→3/13, test-v3 2→5/16) 응답의 중립 항목 citation으로 나왔다. 응답은 대상 7개 모두 `completed`다. 그중 5개는 중립 항목만 있다.
+  - 못 맞힌 3개: `isu-margin`은 `수익성이 +5%p 개선` 문장은 나왔지만 gold 단위는 다른 문구다. `pa-doggebi`는 같은 문장이 두 번(1쪽 요약 칸과 본문) 나오고, 셋째 문장은 gold와 다른 문구다. `he-asp-cause`는 `평균 판매가격 … 하락했다` 문장이 나왔지만 gold인 배경 문구는 없다.
+  - 품질 관찰: `isu-margin` 첫 항목은 제목·요약이 붙은 긴 문장이다(기존 문장 분할 한계).
+- 조건 3 (과허용): dev 근거 부족 거절 5/5. test-v3 근거 부족 5케이스는 packet 0, 응답 항목 0. `old-none`·`db-none`의 질문은 유형이 없다고 판정돼 이 경로에 들어가지 않는다(규칙 확인). dev 검색 결과가 기준선과 같다. `old-none`과 같은 질문인 dev 생성 탄소 케이스 2건은 `insufficient_evidence`를 유지했다.
+- 조건 4 (회귀): dev 생성 **통과 12/17**, citation 23/23(1.0, 늘어난 2개는 `second-quarter-miss`의 중립 항목), 근거 부족 거절 5/5, 잘못된 거절 0/12, 관점 불일치 2/12, 미고지 0/12. 분포 passed 12, judged_mismatch 2, retrieval 1, analysis_filter 2로 기준선과 같다. 17건의 호재·악재 항목(제목, 이유, 근거 ID), 요약, 상태를 DB 실행 기록(`analysis_runs`)에서 기준선 재실행과 비교했고 모두 같았다. 중립 항목은 `second-quarter-miss` 1건에만 2개 생겼다. dev 검색 11질의의 결과 목록이 같다(hit@5 7/9, MRR@5 0.6204). test-v2·test-v3 모든 케이스에서 기존 packet은 그대로이고 중립 행만 뒤에 붙었다(test-v2 4케이스, test-v3 8케이스). dev packet은 `second-quarter-miss` 크기만 2→4(같은 쪽)이고 나머지는 같다. 기존 테스트는 고치지 않았다.
+- 조건 6: 변형 1개만 시도했고 2~4를 채웠다. 조건 8(test-v4)은 아직 실행하지 않았다. 사용자 확인 전에는 일반화된 개선이라고 보고하지 않는다.
