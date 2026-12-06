@@ -4,8 +4,9 @@
 Runs collect_analysis_evidence (the analysis packet builder) per case inside a READ ONLY
 transaction and checks whether gold evidence reaches the packet:
 - dev (evals/fixtures/): page level — any packet span on an expected page.
-- test-v2 (evals/test-v2-cases.json + test-v2-gold.json): unit level — a packet span on the
-  unit's page holds every literal condition. Final check only; needs --confirm-final.
+- test-v2/test-v3 (evals/<split>-cases.json + <split>-gold.json): unit level — a packet span on the
+  unit's page holds every literal condition. Final check only; needs --confirm-final. Packet items
+  are listed per case so two runs can be compared (new_insufficient_items).
 Ollama is used for query embeddings only. Refuses to reuse an output folder.
 """
 import argparse
@@ -14,6 +15,7 @@ import json
 import subprocess
 import sys
 from datetime import date, datetime, timezone
+from functools import partial
 from pathlib import Path
 from typing import Any
 from uuid import UUID
@@ -28,14 +30,15 @@ from app.embeddings import get_embedding_provider  # noqa: E402
 from app.evaluation import DocumentSelector, match_document, validate_fixture  # noqa: E402
 from app.models import Document  # noqa: E402
 from app.packet_metrics import (  # noqa: E402
-    check_split_allowed, dev_case_result, expected_page_exclusions, gold_unit_result, summarize_dev, summarize_units)
+    ALLOWED_SPLITS, case_packet_result, check_split_allowed, dev_case_result, expected_page_exclusions,
+    gold_unit_result, summarize_dev, summarize_units)
 
 FIXTURES_DIR = ROOT / "evals" / "fixtures"
-TEST_CASES_PATH = ROOT / "evals" / "test-v2-cases.json"
-TEST_GOLD_PATH = ROOT / "evals" / "test-v2-gold.json"
 DEFAULT_TOP_K = 10  # AnalysisRequest.top_k default
 LABELS = {"dev": "dev 기준 (기대 페이지 단위)",
-    "test-v2": "test-v2 확인 (gold 단위, test-v2 세 번째 사용: 10단계 검색 측정, 13단계 packet 확인에 이어)"}
+    "test-v2": "test-v2 (gold 단위, 2026-11-30 dev 전환 후)",
+    "test-v3": "test-v3 (gold 단위, 2026-12-01 dev 전환 후)",
+    "test-v4": "test-v4 봉인셋 확인 (gold 단위, 중립 근거 과제 완료 조건 8: 기준선·후보 각 1회)"}
 
 
 def _sha256(path: Path) -> str:
@@ -81,18 +84,21 @@ def _measure_dev(db, provider, top_k: int) -> tuple[dict, list[dict], dict]:
     return summarize_dev(rows), rows, {"fixtures_sha256": hashes}
 
 
-def _measure_test(db, provider, top_k: int) -> tuple[dict, list[dict], dict]:
-    cases = json.loads(TEST_CASES_PATH.read_text(encoding="utf-8"))
-    units = json.loads(TEST_GOLD_PATH.read_text(encoding="utf-8"))["units"]
+def _measure_test(split: str, db, provider, top_k: int) -> tuple[dict, list[dict], dict]:
+    cases_path, gold_path = (ROOT / "evals" / f"{split}-{kind}.json" for kind in ("cases", "gold"))
+    cases = json.loads(cases_path.read_text(encoding="utf-8"))
+    units = json.loads(gold_path.read_text(encoding="utf-8"))["units"]
     by_hash = {doc["file_hash"]: doc for doc in _document_dicts(db)}
-    rows = []
+    rows, packets = [], []
     for case in cases:
         document = by_hash.get(case["pdf_sha256"])
         if document is None:
             raise SystemExit(f"{case['id']}: pdf_sha256과 일치하는 DB 문서가 없습니다.")
-        packet, _ = _packet(db, document["id"], case["question"], top_k, provider)
+        packet, diagnostics = _packet(db, document["id"], case["question"], top_k, provider)
+        packets.append(case_packet_result(case, packet, diagnostics))
         rows += [gold_unit_result(unit, packet) for unit in units if unit["case"] == case["id"]]
-    return summarize_units(rows), rows, {"cases_sha256": _sha256(TEST_CASES_PATH), "gold_sha256": _sha256(TEST_GOLD_PATH)}
+    inputs = {"cases_sha256": _sha256(cases_path), "gold_sha256": _sha256(gold_path), "packets": packets}
+    return summarize_units(rows), rows, inputs
 
 
 def _summary_markdown(run: dict, summary: dict, rows: list[dict]) -> str:
@@ -114,8 +120,8 @@ def _summary_markdown(run: dict, summary: dict, rows: list[dict]) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--split", choices=("dev", "test-v2"), default="dev")
-    parser.add_argument("--confirm-final", action="store_true", help="test-v2 최종 확인 1회 실행에만 사용")
+    parser.add_argument("--split", choices=ALLOWED_SPLITS, default="dev")
+    parser.add_argument("--confirm-final", action="store_true", help="test-v2/test-v3/test-v4 확인 실행에 필요")
     parser.add_argument("--top-k", type=int, default=DEFAULT_TOP_K)
     parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args()
@@ -128,14 +134,16 @@ def main() -> int:
     run = {"label": LABELS[args.split], "split": args.split, "measured_at": datetime.now(timezone.utc).isoformat(),
         "commit": _git("rev-parse", "HEAD"), "worktree_dirty": bool(_git("status", "--porcelain")),
         "top_k": args.top_k, "embedding": f"{provider.provider_name}/{provider.model}/{provider.dimensions}"}
-    measure = _measure_dev if args.split == "dev" else _measure_test
+    measure = _measure_dev if args.split == "dev" else partial(_measure_test, args.split)
     with SessionLocal() as db:
         db.execute(text("SET TRANSACTION READ ONLY"))
         summary, rows, inputs = measure(db, provider, args.top_k)
         db.rollback()
+    packets = inputs.pop("packets", None)
     run = {**run, **inputs, "finished_at": datetime.now(timezone.utc).isoformat()}
     out.mkdir(parents=True)
-    _write_json(out / "report.json", {"run": run, "summary": summary, "cases": rows})
+    _write_json(out / "report.json", {"run": run, "summary": summary, "cases": rows,
+        **({"packets": packets} if packets is not None else {})})
     (out / "summary.md").write_text(_summary_markdown(run, summary, rows), encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False), flush=True)
     print(f"결과 저장: {out}", flush=True)

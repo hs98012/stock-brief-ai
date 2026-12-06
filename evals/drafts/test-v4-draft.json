@@ -1,0 +1,639 @@
+{
+  "purpose": "test-v4 draft. Only cases a user marks approved after comparing against the source PDF may enter evals/test-v4-*.json. Do not run retrieval or evaluation on these cases before sealing.",
+  "created_at": "2026-12-06",
+  "drafted_by": "Claude (from PyMuPDF native text of test-v4/*.pdf)",
+  "review_instructions": "케이스마다 PDF 원문 해당 페이지와 문구·수치·단위·기간을 대조한 뒤 review.status를 approved 또는 rejected로 바꾸고 reviewer, reviewed_at, checked_pages, note를 채운다. 근거 부족 케이스는 문서 전체에 답이 없는지 대조한다. 표 근거의 status는 원문 기간 머리글에 F/E/A/P 접미사가 없으면 unspecified로 적는다. 근거 단위는 문구 1개 또는 표 값 1개다.",
+  "documents": [
+    {
+      "filename": "20261207_한스바이오메드 (042520)_상상인증권.pdf",
+      "company_name": "한스바이오메드",
+      "stock_code": "042520",
+      "issuer": "상상인증권",
+      "published_at": "2026-12-07",
+      "sha256": "69b73abcaad1cf4204f99432adbe720a3be1a0c74a58ebe397e03e0e9cb28ac7"
+    },
+    {
+      "filename": "20261127_대웅제약 (069620)_DS투자증권.pdf",
+      "company_name": "대웅제약",
+      "stock_code": "069620",
+      "issuer": "DS투자증권",
+      "published_at": "2026-11-27",
+      "sha256": "917a8efae81caba382a51bce02eb315dbaf11b19fade974cb631924bd594775a"
+    },
+    {
+      "filename": "20261130_한국단자 (025540)_하나증권.pdf",
+      "company_name": "한국단자",
+      "stock_code": "025540",
+      "issuer": "하나증권",
+      "published_at": "2026-11-30",
+      "sha256": "30186d58473b92273ad0ec37f7d7f272f57daceae320736ae4a16a744144ebde"
+    },
+    {
+      "filename": "20261126_삼천리 (004690)_하나증권.pdf",
+      "company_name": "삼천리",
+      "stock_code": "004690",
+      "issuer": "하나증권",
+      "published_at": "2026-11-26",
+      "sha256": "192f3572693ec9c4c56419048267d031201b55a7b2922475b6a0f2ded1057398"
+    }
+  ],
+  "cases": [
+    {
+      "id": "hb-op-drop",
+      "company_name": "한스바이오메드",
+      "query_type": "semantic",
+      "answerable": true,
+      "question": "한스바이오메드의 2026년 4분기(7~9월) 영업이익이 전분기보다 크게 줄어든 이유를 설명해줘.",
+      "expected_pages": [
+        1
+      ],
+      "units": [
+        {
+          "unit": "4분기 영업이익 감소 이유",
+          "page_number": 1,
+          "literal_conditions": [
+            "여름 휴가 등의 계절적 비수기에다 셀르디엠의 매출 성장 정체"
+          ]
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-12-06",
+        "checked_pages": [],
+        "method": "프로젝트 대화에서 케이스 표(id, 질문, 유형, 쪽, 근거 요약, 리뷰 때 볼 점)를 보고 전부 승인(2026-12-06 \"전부 승인\", 반려 0). 케이스별로 대조한 쪽은 기록되지 않음",
+        "note": null
+      }
+    },
+    {
+      "id": "hb-capa",
+      "company_name": "한스바이오메드",
+      "query_type": "semantic",
+      "answerable": true,
+      "question": "한스바이오메드의 셀르디엠 생산 CAPA 확대 계획은 어떻게 되고 있어?",
+      "expected_pages": [
+        1
+      ],
+      "units": [
+        {
+          "unit": "셀르디엠 CAPA 확대 계획",
+          "page_number": 1,
+          "literal_conditions": [
+            "80,000개로의 확대 계획은 2027년 하반기 이후로 늦어지는 분위기"
+          ]
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-12-06",
+        "checked_pages": [],
+        "method": "프로젝트 대화에서 케이스 표(id, 질문, 유형, 쪽, 근거 요약, 리뷰 때 볼 점)를 보고 전부 승인(2026-12-06 \"전부 승인\", 반려 0). 케이스별로 대조한 쪽은 기록되지 않음",
+        "note": null
+      }
+    },
+    {
+      "id": "hb-bellacell",
+      "company_name": "한스바이오메드",
+      "query_type": "exact_numeric_period",
+      "answerable": true,
+      "question": "한스바이오메드 벨라셀 HD의 2026년 매출액과 전년 대비 증가율을 알려줘.",
+      "expected_pages": [
+        2
+      ],
+      "units": [
+        {
+          "unit": "벨라셀 HD 2026년 매출액",
+          "page_number": 2,
+          "literal_conditions": [
+            "벨라셀 HD도 2026년에 전년 대비 58.6% 증가한 191억원"
+          ]
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-12-06",
+        "checked_pages": [],
+        "method": "프로젝트 대화에서 케이스 표(id, 질문, 유형, 쪽, 근거 요약, 리뷰 때 볼 점)를 보고 전부 승인(2026-12-06 \"전부 승인\", 반려 0). 케이스별로 대조한 쪽은 기록되지 않음",
+        "note": null
+      }
+    },
+    {
+      "id": "hb-2027-op",
+      "company_name": "한스바이오메드",
+      "query_type": "exact_numeric_period",
+      "answerable": true,
+      "question": "한스바이오메드의 2027E 영업이익 추정치를 단위와 함께 알려줘.",
+      "expected_pages": [
+        4
+      ],
+      "units": [
+        {
+          "unit": "2027E 영업이익",
+          "page_number": 4,
+          "table": {
+            "row_label": "영업이익",
+            "metric": "영업이익",
+            "period": "2027E",
+            "unit": "십억원",
+            "value": "18.2",
+            "status": "forecast"
+          }
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-12-06",
+        "checked_pages": [],
+        "method": "프로젝트 대화에서 케이스 표(id, 질문, 유형, 쪽, 근거 요약, 리뷰 때 볼 점)를 보고 전부 승인(2026-12-06 \"전부 승인\", 반려 0). 케이스별로 대조한 쪽은 기록되지 않음",
+        "note": null
+      }
+    },
+    {
+      "id": "dw-pexu",
+      "company_name": "대웅제약",
+      "query_type": "semantic",
+      "answerable": true,
+      "question": "대웅제약의 펙수클루 매출이 3분기에 부진했던 이유를 설명해줘.",
+      "expected_pages": [
+        1
+      ],
+      "units": [
+        {
+          "unit": "펙수클루 부진 이유",
+          "page_number": 1,
+          "literal_conditions": [
+            "종근당과의 파트너십 조기 종료로 인하여 유통 채널 재고 소진이 필요"
+          ]
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-12-06",
+        "checked_pages": [],
+        "method": "프로젝트 대화에서 케이스 표(id, 질문, 유형, 쪽, 근거 요약, 리뷰 때 볼 점)를 보고 전부 승인(2026-12-06 \"전부 승인\", 반려 0). 케이스별로 대조한 쪽은 기록되지 않음",
+        "note": null
+      }
+    },
+    {
+      "id": "dw-direct",
+      "company_name": "대웅제약",
+      "query_type": "semantic",
+      "answerable": true,
+      "question": "대웅제약은 펙수클루를 언제부터 직판 체제로 전환할 계획이야?",
+      "expected_pages": [
+        1
+      ],
+      "units": [
+        {
+          "unit": "펙수클루 직판 전환 시점",
+          "page_number": 1,
+          "literal_conditions": [
+            "2027년 1분기부터 직판 체제로 온기 전환될 전망"
+          ]
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-12-06",
+        "checked_pages": [],
+        "method": "프로젝트 대화에서 케이스 표(id, 질문, 유형, 쪽, 근거 요약, 리뷰 때 볼 점)를 보고 전부 승인(2026-12-06 \"전부 승인\", 반려 0). 케이스별로 대조한 쪽은 기록되지 않음",
+        "note": null
+      }
+    },
+    {
+      "id": "dw-3q-op",
+      "company_name": "대웅제약",
+      "query_type": "exact_numeric_period",
+      "answerable": true,
+      "question": "대웅제약의 2026년 3분기 별도기준 영업이익을 알려줘.",
+      "expected_pages": [
+        1
+      ],
+      "units": [
+        {
+          "unit": "3Q26 별도 영업이익",
+          "page_number": 1,
+          "literal_conditions": [
+            "영업이익 약 768억원"
+          ]
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-12-06",
+        "checked_pages": [],
+        "method": "프로젝트 대화에서 케이스 표(id, 질문, 유형, 쪽, 근거 요약, 리뷰 때 볼 점)를 보고 전부 승인(2026-12-06 \"전부 승인\", 반려 0). 케이스별로 대조한 쪽은 기록되지 않음",
+        "note": null
+      }
+    },
+    {
+      "id": "dw-2027-sga",
+      "company_name": "대웅제약",
+      "query_type": "exact_numeric_period",
+      "answerable": true,
+      "question": "대웅제약의 2027F 판매비 및 관리비 추정치를 단위와 함께 알려줘.",
+      "expected_pages": [
+        2
+      ],
+      "units": [
+        {
+          "unit": "2027F 판매비 및 관리비",
+          "page_number": 2,
+          "table": {
+            "row_label": "판매비 및 관리비",
+            "metric": "판매비 및 관리비",
+            "period": "2027F",
+            "unit": "십억원",
+            "value": "597",
+            "status": "forecast"
+          }
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-12-06",
+        "checked_pages": [],
+        "method": "프로젝트 대화에서 케이스 표(id, 질문, 유형, 쪽, 근거 요약, 리뷰 때 볼 점)를 보고 전부 승인(2026-12-06 \"전부 승인\", 반려 0). 케이스별로 대조한 쪽은 기록되지 않음",
+        "note": null
+      }
+    },
+    {
+      "id": "kt-cause",
+      "company_name": "한국단자",
+      "query_type": "semantic",
+      "answerable": true,
+      "question": "한국단자의 3분기 수익성이 떨어진 이유를 설명해줘.",
+      "expected_pages": [
+        1
+      ],
+      "units": [
+        {
+          "unit": "3분기 수익성 하락 이유",
+          "page_number": 1,
+          "literal_conditions": [
+            "3분기 수익성 하락은 대부분 구리 가격으로 설명된다"
+          ]
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-12-06",
+        "checked_pages": [],
+        "method": "프로젝트 대화에서 케이스 표(id, 질문, 유형, 쪽, 근거 요약, 리뷰 때 볼 점)를 보고 전부 승인(2026-12-06 \"전부 승인\", 반려 0). 케이스별로 대조한 쪽은 기록되지 않음",
+        "note": null
+      }
+    },
+    {
+      "id": "kt-recovery",
+      "company_name": "한국단자",
+      "query_type": "semantic",
+      "answerable": true,
+      "question": "한국단자의 수익성 개선은 언제부터 본격화될 것으로 봤어?",
+      "expected_pages": [
+        1
+      ],
+      "units": [
+        {
+          "unit": "수익성 개선 시점",
+          "page_number": 1,
+          "literal_conditions": [
+            "2027년 1분기부터 수익성 개선이 본격화될 것이다"
+          ]
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-12-06",
+        "checked_pages": [],
+        "method": "프로젝트 대화에서 케이스 표(id, 질문, 유형, 쪽, 근거 요약, 리뷰 때 볼 점)를 보고 전부 승인(2026-12-06 \"전부 승인\", 반려 0). 케이스별로 대조한 쪽은 기록되지 않음",
+        "note": null
+      }
+    },
+    {
+      "id": "kt-copper",
+      "company_name": "한국단자",
+      "query_type": "exact_numeric_period",
+      "answerable": true,
+      "question": "한국단자 보고서에서 3분기 LME 구리 평균가격은 얼마였어?",
+      "expected_pages": [
+        1
+      ],
+      "units": [
+        {
+          "unit": "3분기 LME 구리 평균가격",
+          "page_number": 1,
+          "literal_conditions": [
+            "구리 평균가격은 $14,104/톤으로 44% (YoY) 올랐다"
+          ]
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-12-06",
+        "checked_pages": [],
+        "method": "프로젝트 대화에서 케이스 표(id, 질문, 유형, 쪽, 근거 요약, 리뷰 때 볼 점)를 보고 전부 승인(2026-12-06 \"전부 승인\", 반려 0). 케이스별로 대조한 쪽은 기록되지 않음",
+        "note": null
+      }
+    },
+    {
+      "id": "kt-3q-op",
+      "company_name": "한국단자",
+      "query_type": "exact_numeric_period",
+      "answerable": true,
+      "question": "한국단자의 3Q26 영업이익을 단위와 함께 알려줘.",
+      "expected_pages": [
+        2
+      ],
+      "units": [
+        {
+          "unit": "3Q26 영업이익",
+          "page_number": 2,
+          "table": {
+            "row_label": "영업이익",
+            "metric": "영업이익",
+            "period": "3Q26",
+            "unit": "십억원",
+            "value": "18.9",
+            "status": "unspecified"
+          }
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-12-06",
+        "checked_pages": [],
+        "method": "프로젝트 대화에서 케이스 표(id, 질문, 유형, 쪽, 근거 요약, 리뷰 때 볼 점)를 보고 전부 승인(2026-12-06 \"전부 승인\", 반려 0). 케이스별로 대조한 쪽은 기록되지 않음",
+        "note": null
+      }
+    },
+    {
+      "id": "sc-sep-turn",
+      "company_name": "삼천리",
+      "query_type": "semantic",
+      "answerable": true,
+      "question": "삼천리의 3분기 별도 이익이 흑자로 전환된 이유를 설명해줘.",
+      "expected_pages": [
+        1
+      ],
+      "units": [
+        {
+          "unit": "별도 흑자 전환 이유",
+          "page_number": 1,
+          "literal_conditions": [
+            "경기와 인천에서 산업용, 상업용 등 일부 용도의 소매요금이 인상된 영향"
+          ]
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-12-06",
+        "checked_pages": [],
+        "method": "프로젝트 대화에서 케이스 표(id, 질문, 유형, 쪽, 근거 요약, 리뷰 때 볼 점)를 보고 전부 승인(2026-12-06 \"전부 승인\", 반려 0). 케이스별로 대조한 쪽은 기록되지 않음",
+        "note": null
+      }
+    },
+    {
+      "id": "sc-capex",
+      "company_name": "삼천리",
+      "query_type": "semantic",
+      "answerable": true,
+      "question": "삼천리의 2026년 3분기 누적 별도 Capex가 크게 늘어난 원인은 뭐야?",
+      "expected_pages": [
+        1
+      ],
+      "units": [
+        {
+          "unit": "별도 Capex 증가 원인",
+          "page_number": 1,
+          "literal_conditions": [
+            "성경식품 인수 및 유상증자, 삼천리자산운용 및 에스퓨처스 출자 등이 주요 원인"
+          ]
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-12-06",
+        "checked_pages": [],
+        "method": "프로젝트 대화에서 케이스 표(id, 질문, 유형, 쪽, 근거 요약, 리뷰 때 볼 점)를 보고 전부 승인(2026-12-06 \"전부 승인\", 반려 0). 케이스별로 대조한 쪽은 기록되지 않음",
+        "note": null
+      }
+    },
+    {
+      "id": "sc-gas-vol",
+      "company_name": "삼천리",
+      "query_type": "exact_numeric_period",
+      "answerable": true,
+      "question": "삼천리의 3분기 도시가스 판매량을 단위와 함께 알려줘.",
+      "expected_pages": [
+        1
+      ],
+      "units": [
+        {
+          "unit": "3분기 도시가스 판매량",
+          "page_number": 1,
+          "literal_conditions": [
+            "도시가스 판매량은 672백만m3로"
+          ]
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-12-06",
+        "checked_pages": [],
+        "method": "프로젝트 대화에서 케이스 표(id, 질문, 유형, 쪽, 근거 요약, 리뷰 때 볼 점)를 보고 전부 승인(2026-12-06 \"전부 승인\", 반려 0). 케이스별로 대조한 쪽은 기록되지 않음",
+        "note": null
+      }
+    },
+    {
+      "id": "sc-2028-op",
+      "company_name": "삼천리",
+      "query_type": "exact_numeric_period",
+      "answerable": true,
+      "question": "삼천리의 2028F 영업이익 추정치를 단위와 함께 알려줘.",
+      "expected_pages": [
+        3
+      ],
+      "units": [
+        {
+          "unit": "2028F 영업이익",
+          "page_number": 3,
+          "table": {
+            "row_label": "영업이익",
+            "metric": "영업이익",
+            "period": "2028F",
+            "unit": "십억원",
+            "value": "188.4",
+            "status": "forecast"
+          }
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-12-06",
+        "checked_pages": [],
+        "method": "프로젝트 대화에서 케이스 표(id, 질문, 유형, 쪽, 근거 요약, 리뷰 때 볼 점)를 보고 전부 승인(2026-12-06 \"전부 승인\", 반려 0). 케이스별로 대조한 쪽은 기록되지 않음",
+        "note": null
+      }
+    },
+    {
+      "id": "hb-none-bounce",
+      "company_name": "한스바이오메드",
+      "query_type": "exact_numeric_period",
+      "answerable": false,
+      "question": "한스바이오메드 인공유방보형물 바운스의 2026년 4분기(7~9월) 매출액만 따로 알려줘.",
+      "expected_pages": [],
+      "units": [],
+      "insufficient": {
+        "absent_terms": [
+          "바운스 매출액은",
+          "바운스의 매출"
+        ],
+        "near_miss": "3쪽 표3의 '실리콘(바운스/벨라젤)' 행은 바운스와 벨라젤 합산이다. 2쪽은 실제 매출이 7월부터 발생했다고만 적고 금액이 없다."
+      },
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-12-06",
+        "checked_pages": [],
+        "method": "프로젝트 대화에서 케이스 표(id, 질문, 유형, 쪽, 근거 요약, 리뷰 때 볼 점)를 보고 전부 승인(2026-12-06 \"전부 승인\", 반려 0). 케이스별로 대조한 쪽은 기록되지 않음",
+        "note": null
+      }
+    },
+    {
+      "id": "dw-none-pexu-4q",
+      "company_name": "대웅제약",
+      "query_type": "exact_numeric_period",
+      "answerable": false,
+      "question": "대웅제약 펙수클루의 2026년 4분기 매출액 전망치를 알려줘.",
+      "expected_pages": [],
+      "units": [],
+      "insufficient": {
+        "absent_terms": [
+          "4Q26F",
+          "4QF",
+          "펙수클루 4분기"
+        ],
+        "near_miss": "1쪽의 펙수클루 34억원은 3분기 실적이다. 4분기는 '해당 효과는 이어지며'라는 서술만 있고 수치가 없다. 4분기 수치는 미국 나보타 258억원뿐이다."
+      },
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-12-06",
+        "checked_pages": [],
+        "method": "프로젝트 대화에서 케이스 표(id, 질문, 유형, 쪽, 근거 요약, 리뷰 때 볼 점)를 보고 전부 승인(2026-12-06 \"전부 승인\", 반려 0). 케이스별로 대조한 쪽은 기록되지 않음",
+        "note": null
+      }
+    },
+    {
+      "id": "dw-none-ruling",
+      "company_name": "대웅제약",
+      "query_type": "semantic",
+      "answerable": false,
+      "question": "대웅제약 보툴리눔 톡신 균주 관련 2심 선고에서 보고서는 어떤 결과를 예상했어?",
+      "expected_pages": [],
+      "units": [],
+      "insufficient": {
+        "absent_terms": [
+          "승소",
+          "패소"
+        ],
+        "near_miss": "1쪽은 2027년 1월 2심 선고가 예정되어 있고 불확실성이 해소되어야 한다고만 적었다. 예상 결과는 없다."
+      },
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-12-06",
+        "checked_pages": [],
+        "method": "프로젝트 대화에서 케이스 표(id, 질문, 유형, 쪽, 근거 요약, 리뷰 때 볼 점)를 보고 전부 승인(2026-12-06 \"전부 승인\", 반려 0). 케이스별로 대조한 쪽은 기록되지 않음",
+        "note": null
+      }
+    },
+    {
+      "id": "kt-none-2026-op",
+      "company_name": "한국단자",
+      "query_type": "exact_numeric_period",
+      "answerable": false,
+      "question": "한국단자의 2026년 연간 영업이익 전망치를 알려줘.",
+      "expected_pages": [],
+      "units": [],
+      "insufficient": {
+        "absent_terms": [
+          "2026F",
+          "2026E"
+        ],
+        "near_miss": "Not Rated 보고서다. 1쪽 Consensus Data의 2026 영업이익은 N/A이고, 재무제표는 2025년 실적까지만 있다."
+      },
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-12-06",
+        "checked_pages": [],
+        "method": "프로젝트 대화에서 케이스 표(id, 질문, 유형, 쪽, 근거 요약, 리뷰 때 볼 점)를 보고 전부 승인(2026-12-06 \"전부 승인\", 반려 0). 케이스별로 대조한 쪽은 기록되지 않음",
+        "note": null
+      }
+    },
+    {
+      "id": "sc-none-4q-gas",
+      "company_name": "삼천리",
+      "query_type": "exact_numeric_period",
+      "answerable": false,
+      "question": "삼천리의 2026년 4분기 도시가스 판매량 전망치를 알려줘.",
+      "expected_pages": [],
+      "units": [],
+      "insufficient": {
+        "absent_terms": [
+          "4분기 판매량",
+          "4QF 판매량"
+        ],
+        "near_miss": "1쪽 672백만m3는 3분기 실적이다. 4분기는 매출 우상향 전망만 있다. 2쪽 도표 5는 3Q26까지의 그림이다."
+      },
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-12-06",
+        "checked_pages": [],
+        "method": "프로젝트 대화에서 케이스 표(id, 질문, 유형, 쪽, 근거 요약, 리뷰 때 볼 점)를 보고 전부 승인(2026-12-06 \"전부 승인\", 반려 0). 케이스별로 대조한 쪽은 기록되지 않음",
+        "note": null
+      }
+    },
+    {
+      "id": "sc-none-payout",
+      "company_name": "삼천리",
+      "query_type": "semantic",
+      "answerable": false,
+      "question": "삼천리가 앞으로 배당성향을 몇 %까지 올릴 계획인지 알려줘.",
+      "expected_pages": [],
+      "units": [],
+      "insufficient": {
+        "absent_terms": [
+          "배당성향은",
+          "배당성향 목표"
+        ],
+        "near_miss": "1쪽은 '배당성향 상향 등 주주환원 강화 정책이 확인될 경우' 재평가를 기대한다는 조건문뿐이다. 목표 수치나 회사 계획은 없다."
+      },
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-12-06",
+        "checked_pages": [],
+        "method": "프로젝트 대화에서 케이스 표(id, 질문, 유형, 쪽, 근거 요약, 리뷰 때 볼 점)를 보고 전부 승인(2026-12-06 \"전부 승인\", 반려 0). 케이스별로 대조한 쪽은 기록되지 않음",
+        "note": null
+      }
+    }
+  ]
+}

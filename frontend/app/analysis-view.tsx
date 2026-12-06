@@ -1,4 +1,4 @@
-import type { AnalysisItem, AnalysisResult, Citation, PolarityEmptyState } from "./types";
+import type { AnalysisItem, AnalysisResult, Citation, NeutralEvidenceItem, PolarityEmptyState } from "./types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8001";
 
@@ -60,6 +60,12 @@ function ItemCard({ item, citations, documentId }: { item: AnalysisItem; citatio
     <p className="mt-2 leading-7 text-slate-700">{item.reason}</p><div className="mt-4 space-y-3">{sources.map((source) => <SourceCard key={source.chunk_id} citation={source} documentId={documentId} />)}</div></article>;
 }
 
+function NeutralItemCard({ item, citations, documentId }: { item: NeutralEvidenceItem; citations: Citation[]; documentId: string }) {
+  const sources = citations.filter((citation) => item.evidence_chunk_ids.includes(citation.chunk_id));
+  return <article className="item-card"><p className="leading-7 text-slate-800">{item.statement}</p>
+    <div className="mt-4 space-y-3">{sources.map((source) => <SourceCard key={source.chunk_id} citation={source} documentId={documentId} />)}</div></article>;
+}
+
 function EmptyPolarity({ state, fallback, documentId }: {
   state?: PolarityEmptyState | null; fallback: string; documentId: string;
 }) {
@@ -81,6 +87,9 @@ export function AnalysisResultView({ result, documentId = "" }: { result: Analys
       <section className="panel"><h3 className="section-title text-emerald-800">호재</h3><div className="mt-4 space-y-4">{result.positives.map((item, index) => <ItemCard key={`${item.title}-${index}`} item={item} citations={result.citations} documentId={documentId} />)}{!result.positives.length && <EmptyPolarity state={result.positive_empty_state} fallback="확인된 호재 근거가 없습니다." documentId={documentId} />}</div></section>
       <section className="panel"><h3 className="section-title text-rose-800">악재</h3><div className="mt-4 space-y-4">{result.negatives.map((item, index) => <ItemCard key={`${item.title}-${index}`} item={item} citations={result.citations} documentId={documentId} />)}{!result.negatives.length && <EmptyPolarity state={result.negative_empty_state} fallback="확인된 악재 근거가 없습니다." documentId={documentId} />}</div></section>
     </div>
+    {result.neutral_items?.length ? <section aria-labelledby="neutral-evidence-title" className="panel"><h3 id="neutral-evidence-title" className="section-title text-slate-800">원문 근거</h3>
+      <p className="mt-1 text-sm text-slate-600">질문과 관련된 보고서 문장을 해석 없이 그대로 옮겼습니다.</p>
+      <div className="mt-4 space-y-4">{result.neutral_items.map((item, index) => <NeutralItemCard key={`${item.statement}-${index}`} item={item} citations={result.citations} documentId={documentId} />)}</div></section> : null}
     {result.insufficient_evidence_note && <div role="note" className="state-box border-amber-200 bg-amber-50 text-amber-900">{result.insufficient_evidence_note}</div>}
     <p className="rounded-xl bg-slate-900 px-5 py-4 text-sm leading-6 text-white">{result.disclaimer}</p>
   </section>;

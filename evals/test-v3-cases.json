@@ -1,0 +1,265 @@
+[
+  {
+    "id": "pa-doggebi",
+    "company_name": "펄어비스",
+    "published_at": "2026-11-27",
+    "filename": "20261127_펄어비스 (263750)_키움증권.pdf",
+    "pdf_sha256": "0ee69e07a4e64524c50a2ebde3703bb1a287c23066e010fe3f0fa5768b5b999f",
+    "query_type": "semantic",
+    "answerable": true,
+    "question": "펄어비스 도깨비 추정치와 관련해 보고서가 고려해야 한다고 본 변수를 설명해줘.",
+    "expected_pages": [
+      1
+    ]
+  },
+  {
+    "id": "pa-gap",
+    "company_name": "펄어비스",
+    "published_at": "2026-11-27",
+    "filename": "20261127_펄어비스 (263750)_키움증권.pdf",
+    "pdf_sha256": "0ee69e07a4e64524c50a2ebde3703bb1a287c23066e010fe3f0fa5768b5b999f",
+    "query_type": "semantic",
+    "answerable": true,
+    "question": "펄어비스가 내년에 실적 단절 구간에 놓일 수 있다고 본 이유를 설명해줘.",
+    "expected_pages": [
+      1
+    ]
+  },
+  {
+    "id": "pa-tp",
+    "company_name": "펄어비스",
+    "published_at": "2026-11-27",
+    "filename": "20261127_펄어비스 (263750)_키움증권.pdf",
+    "pdf_sha256": "0ee69e07a4e64524c50a2ebde3703bb1a287c23066e010fe3f0fa5768b5b999f",
+    "query_type": "exact_numeric_period",
+    "answerable": true,
+    "question": "펄어비스의 목표주가는 얼마에서 얼마로 하향됐어?",
+    "expected_pages": [
+      1
+    ]
+  },
+  {
+    "id": "pa-3q-op",
+    "company_name": "펄어비스",
+    "published_at": "2026-11-27",
+    "filename": "20261127_펄어비스 (263750)_키움증권.pdf",
+    "pdf_sha256": "0ee69e07a4e64524c50a2ebde3703bb1a287c23066e010fe3f0fa5768b5b999f",
+    "query_type": "exact_numeric_period",
+    "answerable": true,
+    "question": "펄어비스의 3Q26 영업이익을 단위와 함께 알려줘.",
+    "expected_pages": [
+      3
+    ]
+  },
+  {
+    "id": "he-asp-cause",
+    "company_name": "현대엘리베이터",
+    "published_at": "2026-11-27",
+    "filename": "20261127_현대엘리베이터 (017800)_DS투자증권.pdf",
+    "pdf_sha256": "a8070b6495b453a10169c4186753a362a36684de90f4f7cd7cff217d23143834",
+    "query_type": "semantic",
+    "answerable": true,
+    "question": "현대엘리베이터 제조 부문의 내수 판매가격이 하락한 배경을 설명해줘.",
+    "expected_pages": [
+      1
+    ]
+  },
+  {
+    "id": "he-special-div",
+    "company_name": "현대엘리베이터",
+    "published_at": "2026-11-27",
+    "filename": "20261127_현대엘리베이터 (017800)_DS투자증권.pdf",
+    "pdf_sha256": "a8070b6495b453a10169c4186753a362a36684de90f4f7cd7cff217d23143834",
+    "query_type": "semantic",
+    "answerable": true,
+    "question": "현대엘리베이터가 스페이스X 투자 회수금을 어떻게 쓰겠다고 했는지 설명해줘.",
+    "expected_pages": [
+      1
+    ]
+  },
+  {
+    "id": "he-asp",
+    "company_name": "현대엘리베이터",
+    "published_at": "2026-11-27",
+    "filename": "20261127_현대엘리베이터 (017800)_DS투자증권.pdf",
+    "pdf_sha256": "a8070b6495b453a10169c4186753a362a36684de90f4f7cd7cff217d23143834",
+    "query_type": "exact_numeric_period",
+    "answerable": true,
+    "question": "현대엘리베이터의 내수 엘리베이터 평균 판매가격은 25년 얼마에서 얼마로 하락했어?",
+    "expected_pages": [
+      1
+    ]
+  },
+  {
+    "id": "he-fin-2q",
+    "company_name": "현대엘리베이터",
+    "published_at": "2026-11-27",
+    "filename": "20261127_현대엘리베이터 (017800)_DS투자증권.pdf",
+    "pdf_sha256": "a8070b6495b453a10169c4186753a362a36684de90f4f7cd7cff217d23143834",
+    "query_type": "exact_numeric_period",
+    "answerable": true,
+    "question": "현대엘리베이터 금융업 부문의 2Q26 영업이익을 단위와 함께 알려줘.",
+    "expected_pages": [
+      2
+    ]
+  },
+  {
+    "id": "hmm-margin",
+    "company_name": "HMM",
+    "published_at": "2026-11-23",
+    "filename": "20261123_HMM (011200)_상상인증권.pdf",
+    "pdf_sha256": "55f9ee66b56423493b0e96824cf6b06e8c4b5c52aaae6846c5ac7f174aae8513",
+    "query_type": "semantic",
+    "answerable": true,
+    "question": "HMM의 3분기 영업이익률이 급격히 개선된 이유를 설명해줘.",
+    "expected_pages": [
+      1
+    ]
+  },
+  {
+    "id": "hmm-freight",
+    "company_name": "HMM",
+    "published_at": "2026-11-23",
+    "filename": "20261123_HMM (011200)_상상인증권.pdf",
+    "pdf_sha256": "55f9ee66b56423493b0e96824cf6b06e8c4b5c52aaae6846c5ac7f174aae8513",
+    "query_type": "semantic",
+    "answerable": true,
+    "question": "HMM 보고서가 내년 컨테이너 운임의 하향 안정화를 예상한 이유를 설명해줘.",
+    "expected_pages": [
+      1
+    ]
+  },
+  {
+    "id": "hmm-suez",
+    "company_name": "HMM",
+    "published_at": "2026-11-23",
+    "filename": "20261123_HMM (011200)_상상인증권.pdf",
+    "pdf_sha256": "55f9ee66b56423493b0e96824cf6b06e8c4b5c52aaae6846c5ac7f174aae8513",
+    "query_type": "exact_numeric_period",
+    "answerable": true,
+    "question": "HMM 보고서에서 현재 수에즈 운하 통행량은 평년의 몇 % 수준이야?",
+    "expected_pages": [
+      4
+    ]
+  },
+  {
+    "id": "hmm-prev-op",
+    "company_name": "HMM",
+    "published_at": "2026-11-23",
+    "filename": "20261123_HMM (011200)_상상인증권.pdf",
+    "pdf_sha256": "55f9ee66b56423493b0e96824cf6b06e8c4b5c52aaae6846c5ac7f174aae8513",
+    "query_type": "exact_numeric_period",
+    "answerable": true,
+    "question": "HMM의 2026E 영업이익 전망치는 변경 전에 얼마였는지 단위와 함께 알려줘.",
+    "expected_pages": [
+      2
+    ]
+  },
+  {
+    "id": "sg-3q-drop",
+    "company_name": "씨젠",
+    "published_at": "2026-11-30",
+    "filename": "20261130_씨젠 (096530)_상상인증권.pdf",
+    "pdf_sha256": "2bd9302c3431ddbb8d77aa58b3b31e003b8590ee383ba79699a5c1da596d00cc",
+    "query_type": "semantic",
+    "answerable": true,
+    "question": "씨젠의 3분기 매출이 전분기 대비 크게 감소한 이유를 설명해줘.",
+    "expected_pages": [
+      1
+    ]
+  },
+  {
+    "id": "sg-4q-margin",
+    "company_name": "씨젠",
+    "published_at": "2026-11-30",
+    "filename": "20261130_씨젠 (096530)_상상인증권.pdf",
+    "pdf_sha256": "2bd9302c3431ddbb8d77aa58b3b31e003b8590ee383ba79699a5c1da596d00cc",
+    "query_type": "semantic",
+    "answerable": true,
+    "question": "씨젠의 4분기 수익성 개선 폭이 제한적일 것으로 본 이유를 설명해줘.",
+    "expected_pages": [
+      1
+    ]
+  },
+  {
+    "id": "sg-netcash",
+    "company_name": "씨젠",
+    "published_at": "2026-11-30",
+    "filename": "20261130_씨젠 (096530)_상상인증권.pdf",
+    "pdf_sha256": "2bd9302c3431ddbb8d77aa58b3b31e003b8590ee383ba79699a5c1da596d00cc",
+    "query_type": "exact_numeric_period",
+    "answerable": true,
+    "question": "씨젠의 2026년 9월 말 연결 기준 순현금은 얼마야?",
+    "expected_pages": [
+      2
+    ]
+  },
+  {
+    "id": "sg-4q-op",
+    "company_name": "씨젠",
+    "published_at": "2026-11-30",
+    "filename": "20261130_씨젠 (096530)_상상인증권.pdf",
+    "pdf_sha256": "2bd9302c3431ddbb8d77aa58b3b31e003b8590ee383ba79699a5c1da596d00cc",
+    "query_type": "exact_numeric_period",
+    "answerable": true,
+    "question": "씨젠의 2026년 4분기(4QE) 영업이익 추정치를 단위와 함께 알려줘.",
+    "expected_pages": [
+      3
+    ]
+  },
+  {
+    "id": "pa-none-sales",
+    "company_name": "펄어비스",
+    "published_at": "2026-11-27",
+    "filename": "20261127_펄어비스 (263750)_키움증권.pdf",
+    "pdf_sha256": "0ee69e07a4e64524c50a2ebde3703bb1a287c23066e010fe3f0fa5768b5b999f",
+    "query_type": "exact_numeric_period",
+    "answerable": false,
+    "question": "붉은사막의 2026년 3분기 말까지 실제 누적 판매량을 알려줘.",
+    "expected_pages": []
+  },
+  {
+    "id": "he-none-share",
+    "company_name": "현대엘리베이터",
+    "published_at": "2026-11-27",
+    "filename": "20261127_현대엘리베이터 (017800)_DS투자증권.pdf",
+    "pdf_sha256": "a8070b6495b453a10169c4186753a362a36684de90f4f7cd7cff217d23143834",
+    "query_type": "exact_numeric_period",
+    "answerable": false,
+    "question": "현대엘리베이터의 국내 승강기 시장 점유율은 몇 %야?",
+    "expected_pages": []
+  },
+  {
+    "id": "hmm-none-1q27-op",
+    "company_name": "HMM",
+    "published_at": "2026-11-23",
+    "filename": "20261123_HMM (011200)_상상인증권.pdf",
+    "pdf_sha256": "55f9ee66b56423493b0e96824cf6b06e8c4b5c52aaae6846c5ac7f174aae8513",
+    "query_type": "exact_numeric_period",
+    "answerable": false,
+    "question": "HMM의 1Q27 영업이익 추정치를 단위와 함께 알려줘.",
+    "expected_pages": []
+  },
+  {
+    "id": "hmm-none-sale",
+    "company_name": "HMM",
+    "published_at": "2026-11-23",
+    "filename": "20261123_HMM (011200)_상상인증권.pdf",
+    "pdf_sha256": "55f9ee66b56423493b0e96824cf6b06e8c4b5c52aaae6846c5ac7f174aae8513",
+    "query_type": "semantic",
+    "answerable": false,
+    "question": "HMM 매각(민영화) 추진이 주가에 미치는 영향을 보고서는 어떻게 설명해?",
+    "expected_pages": []
+  },
+  {
+    "id": "sg-none-us",
+    "company_name": "씨젠",
+    "published_at": "2026-11-30",
+    "filename": "20261130_씨젠 (096530)_상상인증권.pdf",
+    "pdf_sha256": "2bd9302c3431ddbb8d77aa58b3b31e003b8590ee383ba79699a5c1da596d00cc",
+    "query_type": "exact_numeric_period",
+    "answerable": false,
+    "question": "씨젠의 2026년 3분기 미국 매출액은 얼마야?",
+    "expected_pages": []
+  }
+]

@@ -1,0 +1,680 @@
+{
+  "purpose": "test-v3 draft. Only cases a user marks approved after comparing against the source PDF may enter evals/test-v3-*.json. Do not run retrieval or evaluation on these cases before sealing.",
+  "created_at": "2026-11-30",
+  "drafted_by": "Claude (from PyMuPDF native text of test-v3/*.pdf)",
+  "review_instructions": "케이스마다 PDF 원문 해당 페이지와 문구·수치·단위·기간을 대조한 뒤 review.status를 approved 또는 rejected로 바꾸고 reviewer, reviewed_at, checked_pages, note를 채운다. 근거 부족 케이스는 문서 전체에 답이 없는지 대조한다.",
+  "documents": [
+    {
+      "filename": "20261127_펄어비스 (263750)_키움증권.pdf",
+      "company_name": "펄어비스",
+      "stock_code": "263750",
+      "issuer": "키움증권",
+      "published_at": "2026-11-27",
+      "sha256": "0ee69e07a4e64524c50a2ebde3703bb1a287c23066e010fe3f0fa5768b5b999f"
+    },
+    {
+      "filename": "20261127_현대엘리베이터 (017800)_DS투자증권.pdf",
+      "company_name": "현대엘리베이터",
+      "stock_code": "017800",
+      "issuer": "DS투자증권",
+      "published_at": "2026-11-27",
+      "sha256": "a8070b6495b453a10169c4186753a362a36684de90f4f7cd7cff217d23143834"
+    },
+    {
+      "filename": "20261123_HMM (011200)_상상인증권.pdf",
+      "company_name": "HMM",
+      "stock_code": "011200",
+      "issuer": "상상인증권",
+      "published_at": "2026-11-23",
+      "sha256": "55f9ee66b56423493b0e96824cf6b06e8c4b5c52aaae6846c5ac7f174aae8513"
+    },
+    {
+      "filename": "20261130_씨젠 (096530)_상상인증권.pdf",
+      "company_name": "씨젠",
+      "stock_code": "096530",
+      "issuer": "상상인증권",
+      "published_at": "2026-11-30",
+      "sha256": "2bd9302c3431ddbb8d77aa58b3b31e003b8590ee383ba79699a5c1da596d00cc"
+    }
+  ],
+  "cases": [
+    {
+      "id": "pa-doggebi",
+      "company_name": "펄어비스",
+      "query_type": "semantic",
+      "answerable": true,
+      "question": "펄어비스 도깨비 추정치와 관련해 보고서가 고려해야 한다고 본 변수를 설명해줘.",
+      "expected_pages": [
+        1
+      ],
+      "units": [
+        {
+          "unit": "도깨비 변수",
+          "page_number": 1,
+          "literal_conditions": [
+            "게임성과 개발 방향성이 기존 대비로 변화가 있을 수 있는 변수"
+          ]
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-11-30",
+        "checked_pages": [
+          1
+        ],
+        "method": "원본 PDF와 근거 위치를 표시한 쪽 이미지를 보고 채팅 질문 카드에서 케이스별 승인",
+        "note": null
+      }
+    },
+    {
+      "id": "pa-gap",
+      "company_name": "펄어비스",
+      "query_type": "semantic",
+      "answerable": true,
+      "question": "펄어비스가 내년에 실적 단절 구간에 놓일 수 있다고 본 이유를 설명해줘.",
+      "expected_pages": [
+        1
+      ],
+      "units": [
+        {
+          "unit": "실적 단절 이유",
+          "page_number": 1,
+          "literal_conditions": [
+            "분기별 마일스톤에 대한 저감이 발생할 수 있는 상황에서 내년 신작 출시에 대한 공백기가 발생"
+          ]
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-11-30",
+        "checked_pages": [
+          1
+        ],
+        "method": "원본 PDF와 근거 위치를 표시한 쪽 이미지를 보고 채팅 질문 카드에서 케이스별 승인",
+        "note": null
+      }
+    },
+    {
+      "id": "pa-tp",
+      "company_name": "펄어비스",
+      "query_type": "exact_numeric_period",
+      "answerable": true,
+      "question": "펄어비스의 목표주가는 얼마에서 얼마로 하향됐어?",
+      "expected_pages": [
+        1
+      ],
+      "units": [
+        {
+          "unit": "목표주가 변경",
+          "page_number": 1,
+          "literal_conditions": [
+            "목표주가를 기존 5.3만원에서 3.3만원으로 하향한다"
+          ]
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-11-30",
+        "checked_pages": [
+          1
+        ],
+        "method": "원본 PDF와 근거 위치를 표시한 쪽 이미지를 보고 채팅 질문 카드에서 케이스별 승인",
+        "note": null
+      }
+    },
+    {
+      "id": "pa-3q-op",
+      "company_name": "펄어비스",
+      "query_type": "exact_numeric_period",
+      "answerable": true,
+      "question": "펄어비스의 3Q26 영업이익을 단위와 함께 알려줘.",
+      "expected_pages": [
+        3
+      ],
+      "units": [
+        {
+          "unit": "3Q26 영업이익",
+          "page_number": 3,
+          "table": {
+            "row_label": "영업이익",
+            "metric": "영업이익",
+            "period": "3Q26",
+            "unit": "십억원",
+            "value": "20.7",
+            "status": "actual"
+          }
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-11-30",
+        "checked_pages": [
+          3
+        ],
+        "method": "원본 PDF와 근거 위치를 표시한 쪽 이미지를 보고 채팅 질문 카드에서 케이스별 승인",
+        "note": null
+      }
+    },
+    {
+      "id": "he-asp-cause",
+      "company_name": "현대엘리베이터",
+      "query_type": "semantic",
+      "answerable": true,
+      "question": "현대엘리베이터 제조 부문의 내수 판매가격이 하락한 배경을 설명해줘.",
+      "expected_pages": [
+        1
+      ],
+      "units": [
+        {
+          "unit": "판가 하락 배경",
+          "page_number": 1,
+          "literal_conditions": [
+            "국내 승강기 설치 대수가 -26% 감소한 영향이 시차를 두고 반영"
+          ]
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-11-30",
+        "checked_pages": [
+          1
+        ],
+        "method": "원본 PDF와 근거 위치를 표시한 쪽 이미지를 보고 채팅 질문 카드에서 케이스별 승인",
+        "note": null
+      }
+    },
+    {
+      "id": "he-special-div",
+      "company_name": "현대엘리베이터",
+      "query_type": "semantic",
+      "answerable": true,
+      "question": "현대엘리베이터가 스페이스X 투자 회수금을 어떻게 쓰겠다고 했는지 설명해줘.",
+      "expected_pages": [
+        1
+      ],
+      "units": [
+        {
+          "unit": "회수금 사용 계획",
+          "page_number": 1,
+          "literal_conditions": [
+            "스페이스X 투자 회수금 전액을 특별배당 재원으로 사용하겠다고 밝힌 바 있다"
+          ]
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-11-30",
+        "checked_pages": [
+          1
+        ],
+        "method": "원본 PDF와 근거 위치를 표시한 쪽 이미지를 보고 채팅 질문 카드에서 케이스별 승인",
+        "note": null
+      }
+    },
+    {
+      "id": "he-asp",
+      "company_name": "현대엘리베이터",
+      "query_type": "exact_numeric_period",
+      "answerable": true,
+      "question": "현대엘리베이터의 내수 엘리베이터 평균 판매가격은 25년 얼마에서 얼마로 하락했어?",
+      "expected_pages": [
+        1
+      ],
+      "units": [
+        {
+          "unit": "내수 평균 판매가격",
+          "page_number": 1,
+          "literal_conditions": [
+            "25년 8,100만원에서 7,300만원으로 하락했다"
+          ]
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-11-30",
+        "checked_pages": [
+          1
+        ],
+        "method": "원본 PDF와 근거 위치를 표시한 쪽 이미지를 보고 채팅 질문 카드에서 케이스별 승인",
+        "note": null
+      }
+    },
+    {
+      "id": "he-fin-2q",
+      "company_name": "현대엘리베이터",
+      "query_type": "exact_numeric_period",
+      "answerable": true,
+      "question": "현대엘리베이터 금융업 부문의 2Q26 영업이익을 단위와 함께 알려줘.",
+      "expected_pages": [
+        2
+      ],
+      "units": [
+        {
+          "unit": "2Q26 금융업 영업이익",
+          "page_number": 2,
+          "table": {
+            "row_label": "금융업",
+            "metric": "영업이익",
+            "period": "2Q26",
+            "unit": "십억원",
+            "value": "50.8",
+            "status": "actual"
+          }
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-11-30",
+        "checked_pages": [
+          2
+        ],
+        "method": "원본 PDF와 근거 위치를 표시한 쪽 이미지를 보고 채팅 질문 카드에서 케이스별 승인",
+        "note": "연결조정 전 부문 값. 2쪽만 인정한다."
+      }
+    },
+    {
+      "id": "hmm-margin",
+      "company_name": "HMM",
+      "query_type": "semantic",
+      "answerable": true,
+      "question": "HMM의 3분기 영업이익률이 급격히 개선된 이유를 설명해줘.",
+      "expected_pages": [
+        1
+      ],
+      "units": [
+        {
+          "unit": "마진 개선 이유",
+          "page_number": 1,
+          "literal_conditions": [
+            "운임 상승에 의한 레버리지 효과",
+            "분기 간 비용 반영 시점 차로 추가적인 일회성 원가율 하락"
+          ]
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-11-30",
+        "checked_pages": [
+          1
+        ],
+        "method": "원본 PDF와 근거 위치를 표시한 쪽 이미지를 보고 채팅 질문 카드에서 케이스별 승인",
+        "note": "두 문구가 모두 있어야 한다."
+      }
+    },
+    {
+      "id": "hmm-freight",
+      "company_name": "HMM",
+      "query_type": "semantic",
+      "answerable": true,
+      "question": "HMM 보고서가 내년 컨테이너 운임의 하향 안정화를 예상한 이유를 설명해줘.",
+      "expected_pages": [
+        1
+      ],
+      "units": [
+        {
+          "unit": "운임 하향 이유",
+          "page_number": 1,
+          "literal_conditions": [
+            "수에즈 운하 병목 정상화, 컨테이너선 인도량 증가에 의한 공급 과잉"
+          ]
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-11-30",
+        "checked_pages": [
+          1
+        ],
+        "method": "원본 PDF와 근거 위치를 표시한 쪽 이미지를 보고 채팅 질문 카드에서 케이스별 승인",
+        "note": null
+      }
+    },
+    {
+      "id": "hmm-suez",
+      "company_name": "HMM",
+      "query_type": "exact_numeric_period",
+      "answerable": true,
+      "question": "HMM 보고서에서 현재 수에즈 운하 통행량은 평년의 몇 % 수준이야?",
+      "expected_pages": [
+        4
+      ],
+      "units": [
+        {
+          "unit": "수에즈 통행량",
+          "page_number": 4,
+          "literal_conditions": [
+            "현재 평년 통행량의 60% 수준"
+          ]
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-11-30",
+        "checked_pages": [
+          4
+        ],
+        "method": "원본 PDF와 근거 위치를 표시한 쪽 이미지를 보고 채팅 질문 카드에서 케이스별 승인",
+        "note": null
+      }
+    },
+    {
+      "id": "hmm-prev-op",
+      "company_name": "HMM",
+      "query_type": "exact_numeric_period",
+      "answerable": true,
+      "question": "HMM의 2026E 영업이익 전망치는 변경 전에 얼마였는지 단위와 함께 알려줘.",
+      "expected_pages": [
+        2
+      ],
+      "units": [
+        {
+          "unit": "2026E 영업이익(변경 전)",
+          "page_number": 2,
+          "table": {
+            "row_label": "영업이익",
+            "metric": "영업이익",
+            "period": "2026E",
+            "unit": "십억원",
+            "value": "2,481",
+            "status": "forecast"
+          }
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-11-30",
+        "checked_pages": [
+          2
+        ],
+        "method": "원본 PDF와 근거 위치를 표시한 쪽 이미지를 보고 채팅 질문 카드에서 케이스별 승인",
+        "note": "변경 전 값 2,481만 인정한다. 변경 후는 3,047이다."
+      }
+    },
+    {
+      "id": "sg-3q-drop",
+      "company_name": "씨젠",
+      "query_type": "semantic",
+      "answerable": true,
+      "question": "씨젠의 3분기 매출이 전분기 대비 크게 감소한 이유를 설명해줘.",
+      "expected_pages": [
+        1
+      ],
+      "units": [
+        {
+          "unit": "3분기 매출 감소 이유",
+          "page_number": 1,
+          "literal_conditions": [
+            "환율효과와 유럽시장에서의 계절적 비수기 영향으로 전분기 대비 매출이 대폭 감소했다"
+          ]
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-11-30",
+        "checked_pages": [
+          1
+        ],
+        "method": "원본 PDF와 근거 위치를 표시한 쪽 이미지를 보고 채팅 질문 카드에서 케이스별 승인",
+        "note": null
+      }
+    },
+    {
+      "id": "sg-4q-margin",
+      "company_name": "씨젠",
+      "query_type": "semantic",
+      "answerable": true,
+      "question": "씨젠의 4분기 수익성 개선 폭이 제한적일 것으로 본 이유를 설명해줘.",
+      "expected_pages": [
+        1
+      ],
+      "units": [
+        {
+          "unit": "수익성 제한 이유",
+          "page_number": 1,
+          "literal_conditions": [
+            "환율하락에 의한 마진 축소"
+          ]
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-11-30",
+        "checked_pages": [
+          1
+        ],
+        "method": "원본 PDF와 근거 위치를 표시한 쪽 이미지를 보고 채팅 질문 카드에서 케이스별 승인",
+        "note": null
+      }
+    },
+    {
+      "id": "sg-netcash",
+      "company_name": "씨젠",
+      "query_type": "exact_numeric_period",
+      "answerable": true,
+      "question": "씨젠의 2026년 9월 말 연결 기준 순현금은 얼마야?",
+      "expected_pages": [
+        2
+      ],
+      "units": [
+        {
+          "unit": "순현금",
+          "page_number": 2,
+          "literal_conditions": [
+            "순현금이 4,708억원이다"
+          ]
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-11-30",
+        "checked_pages": [
+          2
+        ],
+        "method": "원본 PDF와 근거 위치를 표시한 쪽 이미지를 보고 채팅 질문 카드에서 케이스별 승인",
+        "note": null
+      }
+    },
+    {
+      "id": "sg-4q-op",
+      "company_name": "씨젠",
+      "query_type": "exact_numeric_period",
+      "answerable": true,
+      "question": "씨젠의 2026년 4분기(4QE) 영업이익 추정치를 단위와 함께 알려줘.",
+      "expected_pages": [
+        3
+      ],
+      "units": [
+        {
+          "unit": "2026E 4QE 영업이익",
+          "page_number": 3,
+          "table": {
+            "row_label": "영업이익",
+            "metric": "영업이익",
+            "period": "2026E4QE",
+            "unit": "억원",
+            "value": "102",
+            "status": "forecast"
+          }
+        }
+      ],
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-11-30",
+        "checked_pages": [
+          3
+        ],
+        "method": "원본 PDF와 근거 위치를 표시한 쪽 이미지를 보고 채팅 질문 카드에서 케이스별 승인",
+        "note": "3쪽 표2 영업이익 4QE만 인정한다. 같은 쪽 HPV 2Q25의 102는 근거가 아니다."
+      }
+    },
+    {
+      "id": "pa-none-sales",
+      "company_name": "펄어비스",
+      "query_type": "exact_numeric_period",
+      "answerable": false,
+      "question": "붉은사막의 2026년 3분기 말까지 실제 누적 판매량을 알려줘.",
+      "expected_pages": [],
+      "units": [],
+      "insufficient": {
+        "absent_terms": [
+          "3분기 말",
+          "3Q26 누적"
+        ],
+        "near_miss": "1쪽의 누적 판매고 804만장(32E)과 750만장(도깨비)은 가정값이다. 실제 누적 판매량은 없다."
+      },
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-11-30",
+        "checked_pages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "method": "원본 PDF 전체를 전달하고 채팅 질문 카드에서 문서에 답이 없음을 케이스별 승인",
+        "note": null
+      }
+    },
+    {
+      "id": "he-none-share",
+      "company_name": "현대엘리베이터",
+      "query_type": "exact_numeric_period",
+      "answerable": false,
+      "question": "현대엘리베이터의 국내 승강기 시장 점유율은 몇 %야?",
+      "expected_pages": [],
+      "units": [],
+      "insufficient": {
+        "absent_terms": [
+          "점유율"
+        ],
+        "near_miss": "1쪽에 국내 승강기 설치 대수 감소율(-26%)만 있다. 점유율은 없다."
+      },
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-11-30",
+        "checked_pages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "method": "원본 PDF 전체를 전달하고 채팅 질문 카드에서 문서에 답이 없음을 케이스별 승인",
+        "note": null
+      }
+    },
+    {
+      "id": "hmm-none-1q27-op",
+      "company_name": "HMM",
+      "query_type": "exact_numeric_period",
+      "answerable": false,
+      "question": "HMM의 1Q27 영업이익 추정치를 단위와 함께 알려줘.",
+      "expected_pages": [],
+      "units": [],
+      "insufficient": {
+        "absent_terms": [
+          "1Q27E",
+          "1Q27F"
+        ],
+        "near_miss": "3쪽은 2027E 연간값(1,912십억원)만 있다. 4쪽의 1Q27은 수에즈 통행 정상화 시점이다."
+      },
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-11-30",
+        "checked_pages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "method": "원본 PDF 전체를 전달하고 채팅 질문 카드에서 문서에 답이 없음을 케이스별 승인",
+        "note": null
+      }
+    },
+    {
+      "id": "hmm-none-sale",
+      "company_name": "HMM",
+      "query_type": "semantic",
+      "answerable": false,
+      "question": "HMM 매각(민영화) 추진이 주가에 미치는 영향을 보고서는 어떻게 설명해?",
+      "expected_pages": [],
+      "units": [],
+      "insufficient": {
+        "absent_terms": [
+          "매각",
+          "민영화"
+        ],
+        "near_miss": "1쪽에 주요주주 한국산업은행 지분율만 있다. 매각 언급이 없다."
+      },
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-11-30",
+        "checked_pages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "method": "원본 PDF 전체를 전달하고 채팅 질문 카드에서 문서에 답이 없음을 케이스별 승인",
+        "note": null
+      }
+    },
+    {
+      "id": "sg-none-us",
+      "company_name": "씨젠",
+      "query_type": "exact_numeric_period",
+      "answerable": false,
+      "question": "씨젠의 2026년 3분기 미국 매출액은 얼마야?",
+      "expected_pages": [],
+      "units": [],
+      "insufficient": {
+        "absent_terms": [
+          "미국",
+          "북미"
+        ],
+        "near_miss": "1쪽에 유럽 매출 비중(60% 내외)만 있다. 미국 매출은 없다."
+      },
+      "review": {
+        "status": "approved",
+        "reviewer": "hs98012",
+        "reviewed_at": "2026-11-30",
+        "checked_pages": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "method": "원본 PDF 전체를 전달하고 채팅 질문 카드에서 문서에 답이 없음을 케이스별 승인",
+        "note": null
+      }
+    }
+  ]
+}

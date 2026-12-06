@@ -2,16 +2,17 @@
 
 A packet is the list collect_analysis_evidence returns; generation is never involved.
 - dev fixtures: a case is included when any packet span sits on an expected page (page level).
-- test-v2 gold: a unit is included when a packet span on its page holds every literal
+- test-v2/test-v3 gold: a unit is included when a packet span on its page holds every literal
   condition (retrieval_metrics.unit_matches), which is stricter than page level.
+- insufficient test-v3 cases have no unit; their packet items are compared before/after.
 """
 from collections import Counter
 from typing import Any
 
-from app.retrieval_metrics import unit_matches
+from app.retrieval_metrics import compact, unit_matches
 
-ALLOWED_SPLITS = ("dev", "test-v2")
-FINAL_ONLY_SPLITS = ("test-v2",)
+ALLOWED_SPLITS = ("dev", "test-v2", "test-v3", "test-v4")
+FINAL_ONLY_SPLITS = ("test-v2", "test-v3", "test-v4")
 
 
 def check_split_allowed(split: str, *, confirm_final: bool) -> None:
@@ -69,3 +70,21 @@ def summarize_units(rows: list[dict[str, Any]]) -> dict[str, Any]:
     hit_cases = {row["case"] for row in rows if row["in_packet"]}
     return {"units_in_packet": [sum(row["in_packet"] for row in rows), len(rows)],
         "cases_with_any_unit": [len(hit_cases), len(cases)]}
+
+
+def case_packet_result(case: dict[str, Any], packet: list[dict[str, Any]], diagnostics: dict[str, Any]) -> dict[str, Any]:
+    return {"case": case["id"], "answerable": case.get("answerable", True),
+        "early_exit": diagnostics.get("early_exit"), "packet_size": len(packet),
+        "items": [{key: span[key] for key in ("page_number", "analysis_perspective", "quote")} for span in packet]}
+
+
+def _item_key(item: dict[str, Any]) -> tuple:
+    return item["page_number"], item["analysis_perspective"], compact(item["quote"])
+
+
+def new_insufficient_items(before: list[dict[str, Any]], after: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Packet items of insufficient cases that the baseline packet did not hold (page, perspective, quote)."""
+    if [row["case"] for row in before] != [row["case"] for row in after]:
+        raise ValueError("기준선과 후보의 케이스 목록이 다릅니다.")
+    return [{"case": new["case"], **item} for old, new in zip(before, after, strict=True) if not new["answerable"]
+        for item in new["items"] if _item_key(item) not in {_item_key(known) for known in old["items"]}]

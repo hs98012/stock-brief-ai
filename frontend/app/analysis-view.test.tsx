@@ -61,6 +61,21 @@ describe("analysis states", () => {
     expect(screen.getByText("확인된 호재 근거가 없습니다.")).toBeInTheDocument();
   });
 
+  it("renders neutral source sentences with their citation and no judgement label", () => {
+    const statement = "보고서는 “신작 공백기로 실적 단절 구간이 생길 수 있다.”라고 적었습니다.";
+    render(<AnalysisResultView documentId="document-1" result={{ ...result, positives: [],
+      summary: "보고서 원문에서 질문과 관련된 문장을 그대로 인용합니다. 해석이나 판단은 덧붙이지 않았습니다.",
+      neutral_items: [{ statement, evidence_chunk_ids: ["chunk-1"] }] }} />);
+    const section = screen.getByRole("region", { name: "원문 근거" });
+    expect(section).toHaveTextContent(statement);
+    expect(section).toHaveTextContent("DB에서 복원한 원문 인용문");
+    expect(section).not.toHaveTextContent("증권사 리포트 해석");
+  });
+  it("omits the source-sentence section when there are no neutral items", () => {
+    const { container } = render(<AnalysisResultView result={result} />);
+    expect(container).not.toHaveTextContent("원문 근거");
+  });
+
   it("renders extraction-limited polarity with a PDF page link", () => {
     render(<AnalysisResultView documentId="document-1" result={{ ...result, positives: [],
       positive_empty_state: { reason: "extraction_limited",

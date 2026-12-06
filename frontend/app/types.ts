@@ -19,12 +19,16 @@ export type AnalysisItem = {
   title: string; reason: string; evidence_chunk_ids: string[]; interpretation_label: string;
 };
 
+/** A source sentence quoted verbatim for a value/reason/plan question; carries no 호재/악재 judgement. */
+export type NeutralEvidenceItem = { statement: string; evidence_chunk_ids: string[] };
+
 export type AnalysisResult = {
   execution?: { requested_mode: ExecutionMode; external_consent: boolean; external_request_attempted: boolean;
     final_provider: 'ollama' | 'gemini' | null; fallback_used: boolean } | null;
   run_id?: string | null; requirement_status?: string | null; coverage_complete?: boolean | null;
   analysis_status: string; generation_model: string | null; generated_at: string; summary: string;
   positives: AnalysisItem[]; negatives: AnalysisItem[]; citations: Citation[];
+  neutral_items?: NeutralEvidenceItem[];
   positive_empty_state?: PolarityEmptyState | null; negative_empty_state?: PolarityEmptyState | null;
   insufficient_evidence_note: string | null; disclaimer: string;
 };
