@@ -1,0 +1,169 @@
+{
+  "purpose": "test-v4 sealed gold. User-approved cases only. Cases without units are insufficient-evidence cases. Do not edit; publish a new version instead.",
+  "units": [
+    {
+      "case": "hb-op-drop",
+      "unit": "4분기 영업이익 감소 이유",
+      "page_number": 1,
+      "literal_conditions": [
+        "여름 휴가 등의 계절적 비수기에다 셀르디엠의 매출 성장 정체"
+      ],
+      "source_scope": "native_text"
+    },
+    {
+      "case": "hb-capa",
+      "unit": "셀르디엠 CAPA 확대 계획",
+      "page_number": 1,
+      "literal_conditions": [
+        "80,000개로의 확대 계획은 2027년 하반기 이후로 늦어지는 분위기"
+      ],
+      "source_scope": "native_text"
+    },
+    {
+      "case": "hb-bellacell",
+      "unit": "벨라셀 HD 2026년 매출액",
+      "page_number": 2,
+      "literal_conditions": [
+        "벨라셀 HD도 2026년에 전년 대비 58.6% 증가한 191억원"
+      ],
+      "source_scope": "native_text"
+    },
+    {
+      "case": "hb-2027-op",
+      "unit": "2027E 영업이익",
+      "page_number": 4,
+      "table": {
+        "row_label": "영업이익",
+        "metric": "영업이익",
+        "period": "2027E",
+        "unit": "십억원",
+        "value": "18.2",
+        "status": "forecast"
+      },
+      "source_scope": "native_text"
+    },
+    {
+      "case": "dw-pexu",
+      "unit": "펙수클루 부진 이유",
+      "page_number": 1,
+      "literal_conditions": [
+        "종근당과의 파트너십 조기 종료로 인하여 유통 채널 재고 소진이 필요"
+      ],
+      "source_scope": "native_text"
+    },
+    {
+      "case": "dw-direct",
+      "unit": "펙수클루 직판 전환 시점",
+      "page_number": 1,
+      "literal_conditions": [
+        "2027년 1분기부터 직판 체제로 온기 전환될 전망"
+      ],
+      "source_scope": "native_text"
+    },
+    {
+      "case": "dw-3q-op",
+      "unit": "3Q26 별도 영업이익",
+      "page_number": 1,
+      "literal_conditions": [
+        "영업이익 약 768억원"
+      ],
+      "source_scope": "native_text"
+    },
+    {
+      "case": "dw-2027-sga",
+      "unit": "2027F 판매비 및 관리비",
+      "page_number": 2,
+      "table": {
+        "row_label": "판매비 및 관리비",
+        "metric": "판매비 및 관리비",
+        "period": "2027F",
+        "unit": "십억원",
+        "value": "597",
+        "status": "forecast"
+      },
+      "source_scope": "native_text"
+    },
+    {
+      "case": "kt-cause",
+      "unit": "3분기 수익성 하락 이유",
+      "page_number": 1,
+      "literal_conditions": [
+        "3분기 수익성 하락은 대부분 구리 가격으로 설명된다"
+      ],
+      "source_scope": "native_text"
+    },
+    {
+      "case": "kt-recovery",
+      "unit": "수익성 개선 시점",
+      "page_number": 1,
+      "literal_conditions": [
+        "2027년 1분기부터 수익성 개선이 본격화될 것이다"
+      ],
+      "source_scope": "native_text"
+    },
+    {
+      "case": "kt-copper",
+      "unit": "3분기 LME 구리 평균가격",
+      "page_number": 1,
+      "literal_conditions": [
+        "구리 평균가격은 $14,104/톤으로 44% (YoY) 올랐다"
+      ],
+      "source_scope": "native_text"
+    },
+    {
+      "case": "kt-3q-op",
+      "unit": "3Q26 영업이익",
+      "page_number": 2,
+      "table": {
+        "row_label": "영업이익",
+        "metric": "영업이익",
+        "period": "3Q26",
+        "unit": "십억원",
+        "value": "18.9",
+        "status": "unspecified"
+      },
+      "source_scope": "native_text"
+    },
+    {
+      "case": "sc-sep-turn",
+      "unit": "별도 흑자 전환 이유",
+      "page_number": 1,
+      "literal_conditions": [
+        "경기와 인천에서 산업용, 상업용 등 일부 용도의 소매요금이 인상된 영향"
+      ],
+      "source_scope": "native_text"
+    },
+    {
+      "case": "sc-capex",
+      "unit": "별도 Capex 증가 원인",
+      "page_number": 1,
+      "literal_conditions": [
+        "성경식품 인수 및 유상증자, 삼천리자산운용 및 에스퓨처스 출자 등이 주요 원인"
+      ],
+      "source_scope": "native_text"
+    },
+    {
+      "case": "sc-gas-vol",
+      "unit": "3분기 도시가스 판매량",
+      "page_number": 1,
+      "literal_conditions": [
+        "도시가스 판매량은 672백만m3로"
+      ],
+      "source_scope": "native_text"
+    },
+    {
+      "case": "sc-2028-op",
+      "unit": "2028F 영업이익",
+      "page_number": 3,
+      "table": {
+        "row_label": "영업이익",
+        "metric": "영업이익",
+        "period": "2028F",
+        "unit": "십억원",
+        "value": "188.4",
+        "status": "forecast"
+      },
+      "source_scope": "native_text"
+    }
+  ]
+}

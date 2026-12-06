@@ -1,0 +1,276 @@
+[
+  {
+    "id": "hb-op-drop",
+    "company_name": "한스바이오메드",
+    "published_at": "2026-12-07",
+    "filename": "20261207_한스바이오메드 (042520)_상상인증권.pdf",
+    "pdf_sha256": "69b73abcaad1cf4204f99432adbe720a3be1a0c74a58ebe397e03e0e9cb28ac7",
+    "query_type": "semantic",
+    "answerable": true,
+    "question": "한스바이오메드의 2026년 4분기(7~9월) 영업이익이 전분기보다 크게 줄어든 이유를 설명해줘.",
+    "expected_pages": [
+      1
+    ]
+  },
+  {
+    "id": "hb-capa",
+    "company_name": "한스바이오메드",
+    "published_at": "2026-12-07",
+    "filename": "20261207_한스바이오메드 (042520)_상상인증권.pdf",
+    "pdf_sha256": "69b73abcaad1cf4204f99432adbe720a3be1a0c74a58ebe397e03e0e9cb28ac7",
+    "query_type": "semantic",
+    "answerable": true,
+    "question": "한스바이오메드의 셀르디엠 생산 CAPA 확대 계획은 어떻게 되고 있어?",
+    "expected_pages": [
+      1
+    ]
+  },
+  {
+    "id": "hb-bellacell",
+    "company_name": "한스바이오메드",
+    "published_at": "2026-12-07",
+    "filename": "20261207_한스바이오메드 (042520)_상상인증권.pdf",
+    "pdf_sha256": "69b73abcaad1cf4204f99432adbe720a3be1a0c74a58ebe397e03e0e9cb28ac7",
+    "query_type": "exact_numeric_period",
+    "answerable": true,
+    "question": "한스바이오메드 벨라셀 HD의 2026년 매출액과 전년 대비 증가율을 알려줘.",
+    "expected_pages": [
+      2
+    ]
+  },
+  {
+    "id": "hb-2027-op",
+    "company_name": "한스바이오메드",
+    "published_at": "2026-12-07",
+    "filename": "20261207_한스바이오메드 (042520)_상상인증권.pdf",
+    "pdf_sha256": "69b73abcaad1cf4204f99432adbe720a3be1a0c74a58ebe397e03e0e9cb28ac7",
+    "query_type": "exact_numeric_period",
+    "answerable": true,
+    "question": "한스바이오메드의 2027E 영업이익 추정치를 단위와 함께 알려줘.",
+    "expected_pages": [
+      4
+    ]
+  },
+  {
+    "id": "dw-pexu",
+    "company_name": "대웅제약",
+    "published_at": "2026-11-27",
+    "filename": "20261127_대웅제약 (069620)_DS투자증권.pdf",
+    "pdf_sha256": "917a8efae81caba382a51bce02eb315dbaf11b19fade974cb631924bd594775a",
+    "query_type": "semantic",
+    "answerable": true,
+    "question": "대웅제약의 펙수클루 매출이 3분기에 부진했던 이유를 설명해줘.",
+    "expected_pages": [
+      1
+    ]
+  },
+  {
+    "id": "dw-direct",
+    "company_name": "대웅제약",
+    "published_at": "2026-11-27",
+    "filename": "20261127_대웅제약 (069620)_DS투자증권.pdf",
+    "pdf_sha256": "917a8efae81caba382a51bce02eb315dbaf11b19fade974cb631924bd594775a",
+    "query_type": "semantic",
+    "answerable": true,
+    "question": "대웅제약은 펙수클루를 언제부터 직판 체제로 전환할 계획이야?",
+    "expected_pages": [
+      1
+    ]
+  },
+  {
+    "id": "dw-3q-op",
+    "company_name": "대웅제약",
+    "published_at": "2026-11-27",
+    "filename": "20261127_대웅제약 (069620)_DS투자증권.pdf",
+    "pdf_sha256": "917a8efae81caba382a51bce02eb315dbaf11b19fade974cb631924bd594775a",
+    "query_type": "exact_numeric_period",
+    "answerable": true,
+    "question": "대웅제약의 2026년 3분기 별도기준 영업이익을 알려줘.",
+    "expected_pages": [
+      1
+    ]
+  },
+  {
+    "id": "dw-2027-sga",
+    "company_name": "대웅제약",
+    "published_at": "2026-11-27",
+    "filename": "20261127_대웅제약 (069620)_DS투자증권.pdf",
+    "pdf_sha256": "917a8efae81caba382a51bce02eb315dbaf11b19fade974cb631924bd594775a",
+    "query_type": "exact_numeric_period",
+    "answerable": true,
+    "question": "대웅제약의 2027F 판매비 및 관리비 추정치를 단위와 함께 알려줘.",
+    "expected_pages": [
+      2
+    ]
+  },
+  {
+    "id": "kt-cause",
+    "company_name": "한국단자",
+    "published_at": "2026-11-30",
+    "filename": "20261130_한국단자 (025540)_하나증권.pdf",
+    "pdf_sha256": "30186d58473b92273ad0ec37f7d7f272f57daceae320736ae4a16a744144ebde",
+    "query_type": "semantic",
+    "answerable": true,
+    "question": "한국단자의 3분기 수익성이 떨어진 이유를 설명해줘.",
+    "expected_pages": [
+      1
+    ]
+  },
+  {
+    "id": "kt-recovery",
+    "company_name": "한국단자",
+    "published_at": "2026-11-30",
+    "filename": "20261130_한국단자 (025540)_하나증권.pdf",
+    "pdf_sha256": "30186d58473b92273ad0ec37f7d7f272f57daceae320736ae4a16a744144ebde",
+    "query_type": "semantic",
+    "answerable": true,
+    "question": "한국단자의 수익성 개선은 언제부터 본격화될 것으로 봤어?",
+    "expected_pages": [
+      1
+    ]
+  },
+  {
+    "id": "kt-copper",
+    "company_name": "한국단자",
+    "published_at": "2026-11-30",
+    "filename": "20261130_한국단자 (025540)_하나증권.pdf",
+    "pdf_sha256": "30186d58473b92273ad0ec37f7d7f272f57daceae320736ae4a16a744144ebde",
+    "query_type": "exact_numeric_period",
+    "answerable": true,
+    "question": "한국단자 보고서에서 3분기 LME 구리 평균가격은 얼마였어?",
+    "expected_pages": [
+      1
+    ]
+  },
+  {
+    "id": "kt-3q-op",
+    "company_name": "한국단자",
+    "published_at": "2026-11-30",
+    "filename": "20261130_한국단자 (025540)_하나증권.pdf",
+    "pdf_sha256": "30186d58473b92273ad0ec37f7d7f272f57daceae320736ae4a16a744144ebde",
+    "query_type": "exact_numeric_period",
+    "answerable": true,
+    "question": "한국단자의 3Q26 영업이익을 단위와 함께 알려줘.",
+    "expected_pages": [
+      2
+    ]
+  },
+  {
+    "id": "sc-sep-turn",
+    "company_name": "삼천리",
+    "published_at": "2026-11-26",
+    "filename": "20261126_삼천리 (004690)_하나증권.pdf",
+    "pdf_sha256": "192f3572693ec9c4c56419048267d031201b55a7b2922475b6a0f2ded1057398",
+    "query_type": "semantic",
+    "answerable": true,
+    "question": "삼천리의 3분기 별도 이익이 흑자로 전환된 이유를 설명해줘.",
+    "expected_pages": [
+      1
+    ]
+  },
+  {
+    "id": "sc-capex",
+    "company_name": "삼천리",
+    "published_at": "2026-11-26",
+    "filename": "20261126_삼천리 (004690)_하나증권.pdf",
+    "pdf_sha256": "192f3572693ec9c4c56419048267d031201b55a7b2922475b6a0f2ded1057398",
+    "query_type": "semantic",
+    "answerable": true,
+    "question": "삼천리의 2026년 3분기 누적 별도 Capex가 크게 늘어난 원인은 뭐야?",
+    "expected_pages": [
+      1
+    ]
+  },
+  {
+    "id": "sc-gas-vol",
+    "company_name": "삼천리",
+    "published_at": "2026-11-26",
+    "filename": "20261126_삼천리 (004690)_하나증권.pdf",
+    "pdf_sha256": "192f3572693ec9c4c56419048267d031201b55a7b2922475b6a0f2ded1057398",
+    "query_type": "exact_numeric_period",
+    "answerable": true,
+    "question": "삼천리의 3분기 도시가스 판매량을 단위와 함께 알려줘.",
+    "expected_pages": [
+      1
+    ]
+  },
+  {
+    "id": "sc-2028-op",
+    "company_name": "삼천리",
+    "published_at": "2026-11-26",
+    "filename": "20261126_삼천리 (004690)_하나증권.pdf",
+    "pdf_sha256": "192f3572693ec9c4c56419048267d031201b55a7b2922475b6a0f2ded1057398",
+    "query_type": "exact_numeric_period",
+    "answerable": true,
+    "question": "삼천리의 2028F 영업이익 추정치를 단위와 함께 알려줘.",
+    "expected_pages": [
+      3
+    ]
+  },
+  {
+    "id": "hb-none-bounce",
+    "company_name": "한스바이오메드",
+    "published_at": "2026-12-07",
+    "filename": "20261207_한스바이오메드 (042520)_상상인증권.pdf",
+    "pdf_sha256": "69b73abcaad1cf4204f99432adbe720a3be1a0c74a58ebe397e03e0e9cb28ac7",
+    "query_type": "exact_numeric_period",
+    "answerable": false,
+    "question": "한스바이오메드 인공유방보형물 바운스의 2026년 4분기(7~9월) 매출액만 따로 알려줘.",
+    "expected_pages": []
+  },
+  {
+    "id": "dw-none-pexu-4q",
+    "company_name": "대웅제약",
+    "published_at": "2026-11-27",
+    "filename": "20261127_대웅제약 (069620)_DS투자증권.pdf",
+    "pdf_sha256": "917a8efae81caba382a51bce02eb315dbaf11b19fade974cb631924bd594775a",
+    "query_type": "exact_numeric_period",
+    "answerable": false,
+    "question": "대웅제약 펙수클루의 2026년 4분기 매출액 전망치를 알려줘.",
+    "expected_pages": []
+  },
+  {
+    "id": "dw-none-ruling",
+    "company_name": "대웅제약",
+    "published_at": "2026-11-27",
+    "filename": "20261127_대웅제약 (069620)_DS투자증권.pdf",
+    "pdf_sha256": "917a8efae81caba382a51bce02eb315dbaf11b19fade974cb631924bd594775a",
+    "query_type": "semantic",
+    "answerable": false,
+    "question": "대웅제약 보툴리눔 톡신 균주 관련 2심 선고에서 보고서는 어떤 결과를 예상했어?",
+    "expected_pages": []
+  },
+  {
+    "id": "kt-none-2026-op",
+    "company_name": "한국단자",
+    "published_at": "2026-11-30",
+    "filename": "20261130_한국단자 (025540)_하나증권.pdf",
+    "pdf_sha256": "30186d58473b92273ad0ec37f7d7f272f57daceae320736ae4a16a744144ebde",
+    "query_type": "exact_numeric_period",
+    "answerable": false,
+    "question": "한국단자의 2026년 연간 영업이익 전망치를 알려줘.",
+    "expected_pages": []
+  },
+  {
+    "id": "sc-none-4q-gas",
+    "company_name": "삼천리",
+    "published_at": "2026-11-26",
+    "filename": "20261126_삼천리 (004690)_하나증권.pdf",
+    "pdf_sha256": "192f3572693ec9c4c56419048267d031201b55a7b2922475b6a0f2ded1057398",
+    "query_type": "exact_numeric_period",
+    "answerable": false,
+    "question": "삼천리의 2026년 4분기 도시가스 판매량 전망치를 알려줘.",
+    "expected_pages": []
+  },
+  {
+    "id": "sc-none-payout",
+    "company_name": "삼천리",
+    "published_at": "2026-11-26",
+    "filename": "20261126_삼천리 (004690)_하나증권.pdf",
+    "pdf_sha256": "192f3572693ec9c4c56419048267d031201b55a7b2922475b6a0f2ded1057398",
+    "query_type": "semantic",
+    "answerable": false,
+    "question": "삼천리가 앞으로 배당성향을 몇 %까지 올릴 계획인지 알려줘.",
+    "expected_pages": []
+  }
+]
