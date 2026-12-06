@@ -1414,3 +1414,12 @@
   - 승인 기록이 담긴 `evals/drafts/test-v4-draft.json` sha256 `8e60323b890ed6b18c81fd131b52095c90ba1fa41618d3f0d87c3a0f94cde1e2`
 - 형식: test-v3와 같다. 근거 부족 케이스는 gold unit이 없다.
 - 이 시점까지 test-v4로 검색이나 평가를 실행한 적이 없고, 문서 4개를 DB에 업로드하지 않았다. 위 "값·이유 질문의 중립 원문 근거 응답" 과제의 완료 조건 8(일반화 확인)은 test-v4로 한다. dev 결과를 사용자가 확인한 다음에만 실행한다.
+
+**기준선 측정 (2026-12-06, 완료 조건 0, 커밋 `187dfd1`)**
+- 결과 위치: `evals/results/neutral-evidence-20261206-baseline/`(Git 제외). 서버는 `187dfd1`에서 띄운 Ollama `gemma3:4b`, `LOCAL_ONLY`, 외부·fallback 끔.
+- dev 검색 11질의(`scripts/measure_retrieval.py`): hit@1 5/9, hit@3 6/9, hit@5 7/9, unit_recall@5 8/12, MRR@5 0.6204.
+- dev packet(`scripts/measure_analysis_packet.py --split dev`): 기대 쪽 포함 10/12, 관점까지 맞는 포함 9/12, 근거 부족 5케이스 packet 크기 모두 0.
+- test-v2 packet 2/13, test-v3 packet 2/16(둘 다 dev, `--confirm-final`). test-v3 근거 부족 5케이스 packet 크기 모두 0.
+- dev 생성 17케이스 1차(run `e757104f`, 07:59~08:10Z): 첫 요청 1건이 HTTP 500(DB 컨테이너 재시작 직후 `InvalidatePoolError`)으로 제외됐다. 나머지 16건은 통과 12, citation 17/17, 근거 부족 거절 5/5, 잘못된 거절 0/11, 관점 불일치 2/11, 미고지 0/11.
+- dev 생성 17케이스 재실행(run `ecc9e92f`, 08:11~08:19Z, worktree 깨끗함): **통과 12/17**, citation 21/21(1.0), 근거 부족 거절 5/5, 잘못된 거절 0/12, 관점 불일치 2/12, 미고지 0/12. 분포 passed 12, judged_mismatch 2, retrieval 1, analysis_filter 2. 회귀 비교는 이 재실행을 기준으로 한다.
+- 대상·근거 부족 응답(`scripts/measure_neutral_targets.py`, 08:21~08:28Z): 대상 7개 모두 중립 근거 항목 citation 0(응답에 해당 필드 없음). isu-margin·hmm-freight는 completed(호재·악재 항목 있음), 나머지 5개는 insufficient_evidence. test-v3 근거 부족 5케이스는 모두 insufficient_evidence, 항목 0개. 이 실행의 `worktree_dirty=true`는 새로 추가한 측정 스크립트(추적 안 된 파일) 때문이다. 서버 코드는 `187dfd1`에서 시작해 그대로였다.
