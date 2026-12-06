@@ -1358,7 +1358,7 @@
 - 이 과제는 위 "본문 수치 문장" 과제의 착수 조건 0(중립 근거의 응답 경로)을 먼저 해결한다. 그 과제는 이 과제가 끝난 뒤 다시 판단한다.
 - [x] 완료 조건 사용자 확인 (2026-12-06)
 - [x] 구현과 dev 측정 (2026-12-06, 변형 1개, 아래 "변형 1 dev 결과")
-- [ ] 일반화 확인: test-v4 기준선·후보 각 1회 (사용자가 dev 결과를 확인한 뒤)
+- [x] 일반화 확인: test-v4 기준선·후보 각 1회 (2026-12-06, 아래 "test-v4 측정")
 
 **완료 조건 (2026-12-06 사용자 확정. [제안]은 Claude가 더한 뒤 함께 확정됨. 결과를 본 뒤 바꾸지 않는다)**
 0. **기준선**: 구현 전 HEAD에서 dev 생성 17케이스(Ollama `gemma3:4b`, `LOCAL_ONLY`, 1회), dev 검색 11질의, test-v2·test-v3(둘 다 dev) packet을 잰다.
@@ -1440,3 +1440,29 @@
 - 조건 3 (과허용): dev 근거 부족 거절 5/5. test-v3 근거 부족 5케이스는 packet 0, 응답 항목 0. `old-none`·`db-none`의 질문은 유형이 없다고 판정돼 이 경로에 들어가지 않는다(규칙 확인). dev 검색 결과가 기준선과 같다. `old-none`과 같은 질문인 dev 생성 탄소 케이스 2건은 `insufficient_evidence`를 유지했다.
 - 조건 4 (회귀): dev 생성 **통과 12/17**, citation 23/23(1.0, 늘어난 2개는 `second-quarter-miss`의 중립 항목), 근거 부족 거절 5/5, 잘못된 거절 0/12, 관점 불일치 2/12, 미고지 0/12. 분포 passed 12, judged_mismatch 2, retrieval 1, analysis_filter 2로 기준선과 같다. 17건의 호재·악재 항목(제목, 이유, 근거 ID), 요약, 상태를 DB 실행 기록(`analysis_runs`)에서 기준선 재실행과 비교했고 모두 같았다. 중립 항목은 `second-quarter-miss` 1건에만 2개 생겼다. dev 검색 11질의의 결과 목록이 같다(hit@5 7/9, MRR@5 0.6204). test-v2·test-v3 모든 케이스에서 기존 packet은 그대로이고 중립 행만 뒤에 붙었다(test-v2 4케이스, test-v3 8케이스). dev packet은 `second-quarter-miss` 크기만 2→4(같은 쪽)이고 나머지는 같다. 기존 테스트는 고치지 않았다.
 - 조건 6: 변형 1개만 시도했고 2~4를 채웠다. 조건 8(test-v4)은 아직 실행하지 않았다. 사용자 확인 전에는 일반화된 개선이라고 보고하지 않는다.
+
+**test-v4 측정 (2026-12-06, 완료 조건 8, 각 1회)**
+- 승인: 사용자가 2026-12-06 20:25 KST 결정 카드에서 "test-v4 측정 진행"을 골랐다(dev 결과 확인). 업로드 명령은 처음에 이 기기의 자동 권한 확인에 막혔다. 사용자가 21:19 KST 프로젝트 대화에 "test-v4 업로드하고 측정 진행해"라고 직접 쓴 뒤 실행했다.
+- 측정 도구(커밋 `828ccee`): `ingest_test_v2.py`, `measure_analysis_packet.py`, `measure_neutral_targets.py`가 test-v4를 받는다. `--confirm-final` 없이는 거부하며 테스트를 먼저 썼다. packet 스크립트의 test-v3 라벨을 dev 전환 후 문구로 고쳤다.
+- 업로드: `ingest_test_v2.py --set test-v4`(현재 코드, 적재 코드는 `187dfd1` 이후 바뀌지 않음), 2026-12-06T12:19:18Z ~ 13:06:50Z. OCR 워커 컨테이너(`stock-brief-ai-ocr-worker-1`)를 다시 시작해 썼고 업로드 뒤 정지했다. 한스바이오메드 발간일은 표지 기준 2026-12-07이다.
+
+| 문서 | document_id | 쪽 | 청크 | 임베딩 실패 | OCR 오류 | 쪽별 청크 |
+|---|---|---:|---:|---:|---:|---|
+| 한스바이오메드 | `abab85f9-a526-47ce-bbfe-e7a6a35d7490` | 5 | 308 | 0 | 0 | 19, 36, 0, 237, 16 |
+| 대웅제약 | `6ae3b8c1-4375-4fef-b10b-1ccc4b3731f0` | 3 | 647 | 0 | 0 | 120, 511, 16 |
+| 한국단자 | `6e7fe1ec-3755-41ff-9dc2-df055fb26cc4` | 5 | 723 | 0 | 0 | 70, 322, 0, 326, 5 |
+| 삼천리 | `52691442-1985-472a-85dc-3d8bef371bf7` | 4 | 456 | 0 | 0 | 107, 29, 315, 5 |
+
+- 조건: Ollama `gemma3:4b`, `LOCAL_ONLY`, 외부·fallback 끔. 같은 DB와 포트 8001을 썼다.
+  - 기준선: `187dfd1` worktree에 측정 도구 3개(`packet_metrics.py`, `measure_analysis_packet.py`, `measure_neutral_targets.py`)만 현재 판으로 복사했다. 그래서 `worktree_dirty=true`로 기록됐다. packet 13:07Z, 응답 13:12~13:20Z.
+  - 후보: `828ccee`, worktree 깨끗함. packet 13:21Z, 응답 13:26~13:34Z.
+  - 결과: `evals/results/neutral-evidence-20261206-test-v4/`(Git 제외).
+- **답 있는 16 unit**
+  - packet 포함: 기준선 3/16 → 후보 5/16. 새로 들어온 2개는 `hb-capa`, `dw-direct`이고 빠진 unit은 없다.
+  - 원문 근거 항목 citation 포함: 기준선 0/16 → 후보 2/16(`hb-capa`, `dw-direct`).
+- **근거 부족 6케이스**: 새로 들어온 packet 항목 0개(기준선·후보 모두 packet 0), 응답 항목 0개(호재·악재·원문 근거 모두 0). 판정 기준 0개를 충족한다.
+- **질문 유형 분포** (같은 규칙, 22케이스): 해당 없음 8, 값 7, 이유 5, 계획 2.
+  - 중립 경로를 탄 케이스(packet에 중립 문장이 붙고 응답에 원문 근거 항목이 나옴)는 5개다. 이유 3(`dw-pexu`, `kt-cause`, `sc-sep-turn`), 계획 2(`hb-capa`, `dw-direct`)이고 값 질문은 0개다.
+  - 이 중 `hb-capa`, `dw-pexu`, `dw-direct`는 `insufficient_evidence`에서 `completed`(원문 근거 항목만)로 바뀌었다. `kt-cause`, `sc-sep-turn`은 기존 호재·악재 항목에 원문 근거 항목이 붙었다.
+- 기존 동작: 모든 케이스의 기존 packet이 그대로이고 중립 행만 뒤에 붙었다. 22케이스의 호재·악재 항목(제목, 근거 ID)도 기준선과 같다.
+- 결과를 본 뒤 설정을 바꾸지 않았고 실패 원인을 분석하지 않았다. test-v4는 봉인 상태를 유지한다.
