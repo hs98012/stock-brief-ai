@@ -183,6 +183,7 @@ Ollama 서버에 연결할 수 없거나 `bge-m3` 모델이 없거나 차원이 
       "interpretation": "표시 수치만 출처 귀속 방식으로 설명하거나 null"
     }
   }],
+  "neutral_items": [],
   "positive_empty_state": null,
   "negative_empty_state": {
     "reason": "no_evidence",
@@ -195,6 +196,8 @@ Ollama 서버에 연결할 수 없거나 `bge-m3` 모델이 없거나 차원이 
 ```
 
 응답 필드는 그대로다. 질문이 한쪽 관점만 묻고(일반 관점어 기준) 그 관점 항목이 0개, 반대 관점 항목이 1개 이상이면 `summary`는 `질문한 관점의 근거는 확인할 수 없습니다.`로 시작하고 기존 요약을 `참고로` 뒤에 붙이며, `insufficient_evidence_note`는 `질문한 관점의 근거는 확인할 수 없습니다. 아래 호재(또는 악재) 항목은 참고용입니다.`다. `analysis_status`, 항목, 인용은 바뀌지 않는다.
+
+`neutral_items`(기본 `[]`, 최대 3개)는 값·이유·계획을 묻는 질문에서 호재·악재로 분류되지 않은 원문 문장을 해석 없이 돌려준다. 각 항목은 `{"statement": "보고서는 “원문 문장”라고 적었습니다.", "evidence_chunk_ids": ["<uuid 1개>"]}`이며 `statement`는 citation `quote`의 공백만 정리한 원문 그대로다. 해당 citation은 `citations`에 함께 들어가고 positives·negatives와 같은 문서·페이지·청크·오프셋 검증을 통과해야 한다. 질문 유형은 규칙으로만 판정한다(값: `얼마`·`몇`·`수치`·`금액`·`단위`, 이유: `이유`·`원인`·`배경`·`영향`·`근거`·`왜`·`기여`·`요인`·`변수`, 계획: `계획`·`어떻게 쓰`·`쓰겠`·`활용`·`용도`). 관점어(`긍정`·`호재`·`부정`·`악재`·`위험`·`부담`·`리스크`)가 있거나 범용 호재·악재 요약 질문이면 `neutral_items`는 항상 `[]`다. 값 질문은 질문의 모든 비일반 초점어, 이유·계획 질문은 하나 이상이 문장에 있어야 한다. 투자 권유 표현(목표주가·매수 등)이 있는 문장은 제외한다. 중립 문장은 생성 모델에 전달하지 않고 호재·악재 후보 `top_k` 자리를 차지하지 않는다. 호재·악재 후보 없이 중립 항목만 있으면 생성 호출 없이 `analysis_status=completed`, `generation_model=null`, summary `보고서 원문에서 질문과 관련된 문장을 그대로 인용합니다. 해석이나 판단은 덧붙이지 않았습니다.`, `insufficient_evidence_note`는 기존 근거 부족 문구다. 중립 항목도 없으면 기존 `insufficient_evidence` 응답과 같다.
 
 빈 polarity의 `reason`은 관련 근거가 검색·검증되지 않은 `no_evidence` 또는 관련 후보가 OCR·표 구조 품질 검증을 통과하지 못한 `extraction_limited`다. 후자는 깨진 원문이나 내부 제외 사유를 노출하지 않고 확인 가능한 `page_number`와 원문 PDF 링크용 정보만 제공한다.
 

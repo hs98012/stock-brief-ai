@@ -19,16 +19,15 @@ from .extraction_provenance import trusted_page_span
 from .analysis_retrieval import collect_analysis_evidence
 from .evidence_facts import grounded_card, supported_claim, fact_title
 from .schemas import (AnalysisCitation, AnalysisExecution, AnalysisItem, AnalysisRequest, AnalysisResult,
-    GeneratedAnalysis, GeneratedItem, PolarityEmptyState)
+    GeneratedAnalysis, GeneratedItem, NeutralEvidenceItem, PolarityEmptyState)
+from .question_intent import NEGATIVE_QUESTION_TERMS, POSITIVE_QUESTION_TERMS
 
 DISCLAIMER = "이 내용은 투자 권유나 매수·매도·보유 추천이 아니며, 원문 근거를 쉽게 읽기 위한 참고 자료입니다."
 INSUFFICIENT_NOTE = "근거가 부족해 추가 항목을 제시하지 않았습니다."
 # Shown first when the question asks for one perspective and only the opposite one has items.
 PERSPECTIVE_GAP_PHRASE = "질문한 관점의 근거는 확인할 수 없습니다."
-# Generic perspective words only (no document- or case-specific terms). A question with
-# words from both sides, or from neither, has no requested perspective (behaviour unchanged).
-POSITIVE_QUESTION_TERMS = ("긍정", "호재")
-NEGATIVE_QUESTION_TERMS = ("부정", "악재", "위험", "부담", "리스크")
+# Shown when only verbatim source sentences (no 호재/악재 items) answer the question.
+NEUTRAL_ONLY_SUMMARY = "보고서 원문에서 질문과 관련된 문장을 그대로 인용합니다. 해석이나 판단은 덧붙이지 않았습니다."
 PERSPECTIVE_LABELS = {"positive": "호재", "negative": "악재"}
 CANNOT_CONFIRM = "확인할 수 없습니다"
 SUMMARY_PROHIBITED_TERMS = (
@@ -104,7 +103,8 @@ def _stored_result(result: AnalysisResult, evidence_results: list[dict], generat
         "candidates": [{"chunk_id": str(row["chunk_id"]), "page_number": row["page_number"],
             "source_chunk_id": str(row.get("source_chunk_id", row["chunk_id"])),
             "char_start": row.get("char_start"), "char_end": row.get("char_end"),
-            "perspective": row["analysis_perspective"], "quality_status": row.get("quality_status", "accepted"),
+            "perspective": row["analysis_perspective"], "neutral_evidence": bool(row.get("neutral_evidence")),
+            "quality_status": row.get("quality_status", "accepted"),
             "exclusion_reason": row.get("exclusion_reason"), "quote": row["quote"]} for row in evidence_results],
         "generated_selection": {
             "positive": [str(chunk_id) for item in generated.positives for chunk_id in item.evidence_chunk_ids] if generated else [],
@@ -113,6 +113,7 @@ def _stored_result(result: AnalysisResult, evidence_results: list[dict], generat
         "validated_selection": {
             "positive": [str(chunk_id) for item in result.positives for chunk_id in item.evidence_chunk_ids],
             "negative": [str(chunk_id) for item in result.negatives for chunk_id in item.evidence_chunk_ids],
+            "neutral": [str(chunk_id) for item in result.neutral_items for chunk_id in item.evidence_chunk_ids],
         },
         "generation": _provider_trace(provider) if provider else {},
         'timings_seconds': timings or {},
@@ -346,6 +347,8 @@ def _insufficient_result(db: Session, run_id: UUID, request: AnalysisRequest,
 def _candidate_packet(evidence_results: list[dict]) -> dict[str, list[dict]]:
     packet = {"positive_candidates": [], "negative_candidates": [], "neutral_candidates": []}
     for row in evidence_results:
+        if row.get("neutral_evidence"):
+            continue
         candidate = {"chunk_id": str(row["chunk_id"]), "page_number": row["page_number"],
             "section_title": row["section_title"], "text": row["quote"], "facts": row.get("facts", []), "table_evidence": row.get("table_evidence", [])}
         packet.setdefault(f"{row['analysis_perspective']}_candidates", []).append(candidate)
@@ -484,6 +487,36 @@ def _citations(db: Session, document: Document, items: list[AnalysisItem], allow
             for chunk_id in used_ids]
 
 
+def neutral_statement(quote: str) -> str:
+    """The source sentence verbatim (whitespace normalized), attributed to the report."""
+    return f"보고서는 “{' '.join(quote.split())}”라고 적었습니다."
+
+
+def _has_investment_wording(value: str) -> bool:
+    normalized = value.replace(" ", "")
+    return _unsafe_text(value) or any(term in normalized for term in SUMMARY_PROHIBITED_TERMS)
+
+
+def _neutral_items(db: Session, document: Document,
+    neutral_rows: list[dict]) -> tuple[list[NeutralEvidenceItem], list[AnalysisCitation]]:
+    """Verbatim items for flagged neutral rows; rows failing citation checks or safety wording are dropped."""
+    rows = [row for row in neutral_rows if not _has_investment_wording(row["quote"])]
+    page_texts = {page.page_number: page.final_text for page in db.query(Page).filter(
+        Page.document_id == document.id, Page.page_number.in_({row["page_number"] for row in rows})).all()}
+    items, citations = [], []
+    for row in rows:
+        if len(items) >= MAX_ITEMS_PER_PERSPECTIVE:
+            break
+        try:
+            citation = _citation(db, document, row["chunk_id"], row, page_texts, {row["chunk_id"]: row["quote"]})
+        except AnalysisValidationError:
+            continue
+        items.append(NeutralEvidenceItem(statement=neutral_statement(row["quote"]),
+            evidence_chunk_ids=[row["chunk_id"]]))
+        citations.append(citation)
+    return items, citations
+
+
 def _summary_text(positives: list[AnalysisItem], negatives: list[AnalysisItem], citations: list,
     require_korean: bool, retrieval_diagnostics: dict) -> str:
     if not citations:
@@ -524,22 +557,43 @@ def _gap_disclosure(summary: str, opposite_label: str) -> tuple[str, str]:
     gap_summary = PERSPECTIVE_GAP_PHRASE if summary == CANNOT_CONFIRM else f"{PERSPECTIVE_GAP_PHRASE} 참고로 {summary}"
     return gap_summary, f"{PERSPECTIVE_GAP_PHRASE} 아래 {opposite_label} 항목은 참고용입니다."
 
-def _generated_result(generated: GeneratedAnalysis, positives: list[AnalysisItem], negatives: list[AnalysisItem],
+def _generated_result(generated: GeneratedAnalysis | None, positives: list[AnalysisItem], negatives: list[AnalysisItem],
     citations: list[AnalysisCitation], request: AnalysisRequest, generation_provider: GenerationProvider,
-    now: datetime, retrieval_diagnostics: dict) -> AnalysisResult:
-    insufficient = generated.insufficient_evidence_note
+    now: datetime, retrieval_diagnostics: dict, *, neutral_items: list[NeutralEvidenceItem] | None = None,
+    neutral_citations: list[AnalysisCitation] | None = None) -> AnalysisResult:
+    """generated is None when only neutral source sentences answered and generation was skipped."""
+    neutral_items = neutral_items or []
+    insufficient = generated.insufficient_evidence_note if generated else INSUFFICIENT_NOTE
     if len(positives) < MAX_ITEMS_PER_PERSPECTIVE or len(negatives) < MAX_ITEMS_PER_PERSPECTIVE:
         insufficient = INSUFFICIENT_NOTE
-    status = "completed" if positives or negatives else "insufficient_evidence"
-    summary = _summary_text(positives, negatives, citations, _has_hangul(request.question), retrieval_diagnostics)
+    status = "completed" if positives or negatives or neutral_items else "insufficient_evidence"
+    if positives or negatives or not neutral_items:
+        summary = _summary_text(positives, negatives, citations, _has_hangul(request.question), retrieval_diagnostics)
+    else:
+        summary = NEUTRAL_ONLY_SUMMARY
     opposite_label = _perspective_gap(request.question, positives, negatives)
     if opposite_label:
         summary, insufficient = _gap_disclosure(summary, opposite_label)
-    return AnalysisResult(analysis_status=status, generation_model=generation_provider.model, generated_at=now,
-        summary=summary, positives=positives, negatives=negatives, citations=citations,
+    cited = {citation.chunk_id for citation in citations}
+    all_citations = [*citations, *(c for c in neutral_citations or [] if c.chunk_id not in cited)]
+    return AnalysisResult(analysis_status=status, generation_model=generation_provider.model if generated else None,
+        generated_at=now, summary=summary, positives=positives, negatives=negatives, citations=all_citations,
+        neutral_items=neutral_items,
         positive_empty_state=_empty_state("positive", positives, retrieval_diagnostics),
         negative_empty_state=_empty_state("negative", negatives, retrieval_diagnostics),
         insufficient_evidence_note=insufficient, disclaimer=DISCLAIMER)
+
+
+def _neutral_only_result(db: Session, run_id: UUID, request: AnalysisRequest, generation_provider: GenerationProvider,
+    now: datetime, timings: dict, retrieval_diagnostics: dict, evidence_results: list[dict],
+    neutral_items: list[NeutralEvidenceItem], neutral_citations: list[AnalysisCitation]) -> AnalysisResult:
+    result = _generated_result(None, [], [], [], request, generation_provider, now, retrieval_diagnostics,
+        neutral_items=neutral_items, neutral_citations=neutral_citations)
+    result = _with_run_metadata(result, run_id, request, generation_provider, retrieval_diagnostics, generated=False)
+    _persist_run(db, run_id, status=result.analysis_status, generated_at=now,
+        result=_stored_result(result, evidence_results, None, timings=timings,
+            retrieval_diagnostics=retrieval_diagnostics))
+    return result
 
 
 def analyze_document(
@@ -557,21 +611,28 @@ def analyze_document(
     evidence_results, retrieval_diagnostics, timings = _collect_evidence(
         db, document, request, embedding_provider, generation_provider, run_id)
     now = datetime.now(timezone.utc)
-    if not evidence_results:
+    neutral_items, neutral_citations = _neutral_items(
+        db, document, [row for row in evidence_results if row.get("neutral_evidence")])
+    evidence_results_for_generation = [row for row in evidence_results if not row.get("neutral_evidence")]
+    if not evidence_results_for_generation:
+        if neutral_items:
+            return _neutral_only_result(db, run_id, request, generation_provider, now, timings,
+                retrieval_diagnostics, evidence_results, neutral_items, neutral_citations)
         return _insufficient_result(db, run_id, request, generation_provider, now, timings, retrieval_diagnostics)
 
-    allowed = {row["chunk_id"]: row for row in evidence_results}
-    packet = _candidate_packet(evidence_results)
+    allowed = {row["chunk_id"]: row for row in evidence_results_for_generation}
+    packet = _candidate_packet(evidence_results_for_generation)
     try:
         generated, generation_timings = _generate(document, request, packet, generation_provider, run_id)
         timings = {**timings, **generation_timings}
         validation_started = perf_counter()
         generation_event('validating', generation_provider.provider_name)
         _check_supplied_ids(generated, allowed)
-        positives, negatives = _items_with_fallback(generated, evidence_results, allowed, document, request)
+        positives, negatives = _items_with_fallback(generated, evidence_results_for_generation, allowed, document,
+            request)
         citations = _citations(db, document, positives + negatives, allowed)
         result = _generated_result(generated, positives, negatives, citations, request, generation_provider,
-            now, retrieval_diagnostics)
+            now, retrieval_diagnostics, neutral_items=neutral_items, neutral_citations=neutral_citations)
     except (GenerationConfigurationError, GenerationOutputError, AnalysisValidationError) as exc:
         _record_failure(db, run_id, str(exc), generation_provider, request)
         raise

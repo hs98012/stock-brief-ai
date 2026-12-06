@@ -26,6 +26,9 @@ GENERAL_SUMMARY_POSITIVE_PATTERN = STRONG_POSITIVE_PATTERN
 QUESTION_STOPWORDS = {"보고서", "읽고", "주식", "초보자", "관점", "호재", "악재", "각각", "최대", "개까지",
     "요약해줘", "설명해줘", "무엇", "무엇이야", "어떤", "확인", "기업", "회사", "분석해줘", "근거", "이유", "제시한"}
 GENERIC_FOCUS_TERMS = {"실적", "위험", "요인", "전망", "긍정", "부정", "시장", "기대", "내용"}
+# Neutral source sentences returned verbatim for value/reason/plan questions. They never
+# reach generation and never take 호재/악재 packet slots.
+NEUTRAL_EVIDENCE_LIMIT = 3
 
 
 # A sentence ends at a period before whitespace/end, or at a Hangul sentence end that the
@@ -364,6 +367,11 @@ def collect_analysis_evidence(db: Session, document_id: UUID, question: str, top
         diagnostics.setdefault("filter_counts", {})
         diagnostics["required_focus_terms"] = [] if general_summary_question else sorted(
             focus_terms - GENERIC_FOCUS_TERMS)
+    from .question_intent import neutral_question_kind
+    neutral_kind = None if general_summary_question else neutral_question_kind(question)
+    neutral_ranked = []
+    if diagnostics is not None:
+        diagnostics["neutral_question_kind"] = neutral_kind
     for span in candidates:
         perspective = span["analysis_perspective"]
         if span["quality_status"] != "valid":
@@ -372,11 +380,14 @@ def collect_analysis_evidence(db: Session, document_id: UUID, question: str, top
                 diagnostics.setdefault("excluded_pages", {}).setdefault(perspective, set()).add(span["page_number"])
             _note_exclusion(diagnostics, span, "quality", span["exclusion_reason"])
             continue
+        company_terms = set(tokenize(str(span.get("company_name", ""))))
+        required_focus = focus_terms - company_terms - GENERIC_FOCUS_TERMS
+        if perspective == "neutral" and neutral_kind and _neutral_focus_match(span, required_focus, neutral_kind):
+            neutral_ranked.append(_scored(span, scores))
+            continue
         if perspective not in ("positive", "negative"):
             _note_exclusion(diagnostics, span, "perspective", perspective)
             continue
-        company_terms = set(tokenize(str(span.get("company_name", ""))))
-        required_focus = focus_terms - company_terms - GENERIC_FOCUS_TERMS
         if not general_summary_question and required_focus:
             if diagnostics is not None:
                 diagnostics["required_focus_terms"] = sorted(required_focus)
@@ -384,10 +395,7 @@ def collect_analysis_evidence(db: Session, document_id: UUID, question: str, top
             if not any(_focus_term_in(term.casefold(), span_text) for term in required_focus):
                 _note_exclusion(diagnostics, span, "focus", "focus_terms_missing")
                 continue
-        source_ids = span.get("source_chunk_ids", [span.get("source_chunk_id", span["chunk_id"])])
-        span["analysis_relevance_score"] = max((scores.get(source_id, 0) for source_id in source_ids), default=0)
-        span["analysis_relevance_score"] += 0.05 * sum(bool(fact.get("comparison")) for fact in span["facts"])
-        ranked.append(span)
+        ranked.append(_scored(span, scores))
     ranked.sort(key=lambda item: (-item["analysis_relevance_score"], item["page_number"], item["char_start"]))
     if diagnostics is not None:
         diagnostics["candidate_count"] = len(candidates)
@@ -404,15 +412,10 @@ def collect_analysis_evidence(db: Session, document_id: UUID, question: str, top
             if index < len(group):
                 ordered.append(group[index])
     for span in ordered:
-        key = re.sub(r"\s+", "", span["quote"]).casefold()
-        if key in seen:
-            continue
-        if any(span["page_number"] == old["page_number"] and
-               max(span["char_start"], old["char_start"]) < min(span["char_end"], old["char_end"])
-               for old in selected):
+        if not _is_new_span(span, selected, seen):
             continue
         selected.append(span)
-        seen.add(key)
+        seen.add(_quote_key(span))
         if len(selected) >= top_k:
             break
     packet = (structured + selected)[:top_k]
@@ -424,4 +427,54 @@ def collect_analysis_evidence(db: Session, document_id: UUID, question: str, top
                 diagnostics['coverage_complete'] = False
             _note_early_exit(diagnostics, 'compound_pack_incomplete')
             return []
-    return packet
+    neutral = _neutral_selection(neutral_ranked, packet)
+    if diagnostics is not None:
+        diagnostics["neutral_evidence_count"] = len(neutral)
+    return packet + neutral
+
+
+def _scored(span: dict, scores: dict[UUID, float]) -> dict:
+    source_ids = span.get("source_chunk_ids", [span.get("source_chunk_id", span["chunk_id"])])
+    span["analysis_relevance_score"] = max((scores.get(source_id, 0) for source_id in source_ids), default=0)
+    span["analysis_relevance_score"] += 0.05 * sum(bool(fact.get("comparison")) for fact in span["facts"])
+    return span
+
+
+def _neutral_focus_match(span: dict, required_focus: set[str], kind: str) -> bool:
+    """A value question needs every focus term in the sentence; reason/plan need any one."""
+    if not required_focus:
+        return False
+    span_text = matching_text(span["quote"]).casefold()
+    found = [_focus_term_in(term.casefold(), span_text) for term in required_focus]
+    return all(found) if kind == "value" else any(found)
+
+
+def _quote_key(span: dict) -> str:
+    return re.sub(r"\s+", "", span["quote"]).casefold()
+
+
+def _is_new_span(span: dict, selected: list[dict], seen: set[str]) -> bool:
+    if _quote_key(span) in seen:
+        return False
+    return not any(span["page_number"] == old["page_number"] and
+                   max(span["char_start"], old["char_start"]) < min(span["char_end"], old["char_end"])
+                   for old in selected)
+
+
+def _neutral_selection(neutral_ranked: list[dict], packet: list[dict]) -> list[dict]:
+    """Up to NEUTRAL_EVIDENCE_LIMIT distinct neutral rows, flagged and outside top_k."""
+    ordered = sorted(neutral_ranked, key=lambda item: (-item["analysis_relevance_score"], item["page_number"],
+                                                       item["char_start"]))
+    taken = list(packet)
+    seen = {_quote_key(row) for row in packet}
+    neutral = []
+    for span in ordered:
+        if len(neutral) >= NEUTRAL_EVIDENCE_LIMIT:
+            break
+        if not _is_new_span(span, taken, seen):
+            continue
+        row = {**span, "neutral_evidence": True}
+        neutral.append(row)
+        taken.append(row)
+        seen.add(_quote_key(row))
+    return neutral

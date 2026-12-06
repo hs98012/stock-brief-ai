@@ -87,7 +87,7 @@ def test_value_question_requires_every_focus_term_in_the_neutral_sentence(monkey
 
 def test_neutral_evidence_is_limited_and_appended_after_polarity_rows(monkeypatch) -> None:
     neutral = [_row(f"내년 실적 단절 구간 요인 {index}번은 신작 공백기다.", page=index + 2) for index in range(5)]
-    positive = _row("내년 실적은 신작 출시로 매출이 증가할 전망이다.")
+    positive = _row("실적 단절 이후 내년 실적은 신작 출시로 매출이 증가할 전망이다.")
     result = _collect(monkeypatch, [positive, *neutral], REASON_QUESTION)
 
     flags = [bool(row.get("neutral_evidence")) for row in result]
@@ -96,7 +96,7 @@ def test_neutral_evidence_is_limited_and_appended_after_polarity_rows(monkeypatc
 
 
 def test_neutral_evidence_does_not_take_polarity_slots(monkeypatch) -> None:
-    positives = [_row(f"내년 실적은 신작 {index}번 출시로 매출이 증가할 전망이다.", page=index + 1) for index in range(3)]
+    positives = [_row(f"실적 단절 이후 내년 실적은 신작 {index}번 출시로 매출이 증가할 전망이다.", page=index + 1) for index in range(3)]
     result = _collect(monkeypatch, [*positives, _row(NEUTRAL_REASON, page=9)], REASON_QUESTION, top_k=3)
 
     assert len([row for row in result if not row.get("neutral_evidence")]) == 3

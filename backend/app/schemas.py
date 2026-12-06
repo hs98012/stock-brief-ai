@@ -171,9 +171,16 @@ class PolarityEmptyState(BaseModel):
     page_number: int | None = Field(default=None, ge=1)
 
 
+class NeutralEvidenceItem(BaseModel):
+    """A source sentence quoted verbatim for a value/reason/plan question; no 호재/악재 judgement."""
+    statement: str = Field(min_length=1)
+    evidence_chunk_ids: list[UUID] = Field(min_length=1, max_length=1)
+
+
 class AnalysisResult(BaseModel):
     analysis_status: str; generation_model: str | None; generated_at: datetime
     summary: str; positives: list[AnalysisItem]; negatives: list[AnalysisItem]
+    neutral_items: list[NeutralEvidenceItem] = Field(default_factory=list, max_length=3)
     citations: list[AnalysisCitation]; insufficient_evidence_note: str | None
     positive_empty_state: PolarityEmptyState | None = None
     negative_empty_state: PolarityEmptyState | None = None
